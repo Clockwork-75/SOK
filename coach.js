@@ -39,17 +39,19 @@ function birajFokus(pov,sad=Date.now()){const m=tjedan(pov,sad).m,sv={};for(cons
  const L=['Leđa','Trup','Noge','Gornji dio'].map((f,i)=>{const G=FOK[f];return{f,o:G.reduce((a,g)=>a+1-Math.min(1,(m[g]||0)/TJEDNI)-(sv[g]?.6:0),0)/G.length-i*.01+(i<2?.15:0)-((pov[0]?.ime||'').toLowerCase().includes(f.toLowerCase())?.45:0),s:G.reduce((a,g)=>a+(m[g]||0),0)/G.length}}).sort((a,b)=>b.o-a.o);return{fokus:L.slice(0,2).map(x=>x.f),L}}
 
 const broj=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c)
+// zid i ručnik ima svatko; stol i oslonac za stopala coach ne nudi, biraju se ručno
+const OPREMA_UVIJEK=['Zid','Ručnik']
 function slozi(c,pov,duljina){
  const zad=pov[0]||{},osj=zad.koljeno=='Osjetim ga',kol=zad.koljeno=='Boli'?'bez':c.koljeno,np=napredak(pov),tj=tjedan(pov),samoK=c.fokus.length==1&&c.fokus[0]=='Kondicija',zasto=[],raz=(t,...i)=>zasto.push({t,i})
- const smije=v=>(c.bucice||!v.oprema)&&(v.koljeno!='C'||(c.skokovi&&kol!='bez'&&!osj))&&(kol!='bez'||v.koljeno=='Z')&&!(c.izbaci||[]).includes(v.id)
+ const R=c.razina||2,smije=v=>v.razina<=R&&(v.opr||[]).every(o=>OPREMA_UVIJEK.includes(o)||(c.oprema||[]).includes(o=='Stepenica'?'Klupa':o))&&(v.koljeno!='C'||(c.skokovi&&kol!='bez'&&!osj))&&(kol!='bez'||v.koljeno=='Z')&&!(c.izbaci||[]).includes(v.id)
  const gr=new Set(c.fokus.flatMap(f=>FOK[f]));if(!gr.size)GRUPE.forEach(g=>gr.add(g))
  const toplo=c.min<=25?300:360,isteg=300,glavno=c.min*60-toplo-isteg-48
  let uS=samoK?.35:c.fokus.includes('Kondicija')?.5:.66;if(c.snaga=='umoran')uS+=.16;const svjez=tj.zadnji>=48;if(!svjez)uS=Math.max(uS,.85)
  let[rad,odm]={umoran:[35,30],normalno:[40,20],pun:[45,20]}[c.snaga];rad+=5*Math.max(-2,Math.min(2,np.n));if(np.n<0)odm-=5*np.n;const tesko=rpe(zad)>=9;if(tesko){rad-=np.n>0?5*np.n+5:5;odm+=5}rad=Math.max(25,rad)
  // snaga: biraj vježbe koje najviše dodaju mišićima u fokusu kojima ovaj tjedan još nedostaje serija
- const bazen=VJEZBE.filter(v=>v.vrsta!='kondicija'&&!v.uloga&&smije(v)),oda=[],dano={}
+ const nedavno=id=>{const i=pov.slice(0,4).findIndex(z=>(z.ids||z.vj||[]).includes(id));return i<0?0:.55-.12*i},bazen=VJEZBE.filter(v=>v.vrsta!='kondicija'&&!v.uloga&&smije(v)&&(v.vrsta=='snaga'||v.kardio<66)),oda=[],dano={}
  const brP=Math.max(1,Math.min(Math.floor(bazen.length/2),glavno*uS<700?1:glavno*uS<1500?2:3))
- while(oda.length<brP*2){let n=null,s0=-9;for(const v of bazen){if(oda.includes(v))continue;let s=0;for(const g in v.mi){const u=udio(v.mi[g]),man=Math.max(.15,1-((tj.m[g]||0)/TJEDNI))/(1+(dano[g]||0)*.8);s+=u*man*(gr.has(g)?1:.12)}if(kol=='cuvaj'&&v.koljeno=='Ž')s-=osj?1.2:.35;if(np.n>=3&&v.razina>=3)s+=.25;if(c.snaga=='umoran'&&v.razina>2)s-=.3;if(s>s0){s0=s;n=v}}if(!n)break;oda.push(n);for(const g in n.mi)dano[g]=(dano[g]||0)+udio(n.mi[g])}
+ while(oda.length<brP*2){let n=null,s0=-9;for(const v of bazen){if(oda.includes(v))continue;let s=0;for(const g in v.mi){const u=udio(v.mi[g]),man=Math.max(.15,1-((tj.m[g]||0)/TJEDNI))/(1+(dano[g]||0)*.8);s+=u*man*(gr.has(g)?1:.12)}if(kol=='cuvaj'&&v.koljeno=='Ž')s-=osj?1.2:.35;s-=nedavno(v.id)+.22*Math.max(0,R-v.razina-(np.n<0?1:0));if(np.n>=3&&v.razina==R)s+=.2;if(c.snaga=='umoran'&&v.razina>2)s-=.3;if(s>s0){s0=s;n=v}}if(!n)break;oda.push(n);for(const g in n.mi)dano[g]=(dano[g]||0)+udio(n.mi[g])}
  // parovi s najmanje zajedničkih mišića, najvažnija vježba prva
  const ost=[...oda],par=[];while(ost.length>1){const a=ost.shift();let b=0;ost.forEach((v,i)=>{if(preklapanje(a,v)<preklapanje(a,ost[b]))b=i});par.push([a,ost.splice(b,1)[0]])}
  const tPar=2*(rad+odm);let ser=par.length?Math.max(2,Math.min(5,Math.round(glavno*uS/(par.length*tPar)))):0
@@ -57,12 +59,14 @@ function slozi(c,pov,duljina){
  const najv=s=>Math.max(0,...Object.values(serijeMisica(blok(s))));if(np.n>=3&&!tesko&&ser&&ser<5)ser++;while(ser>2&&najv(ser)>NAJ_SESIJA)ser--
  const bl=blok(ser);let t=bl.length*(ser*tPar)
  // kondicija: krugovi po dvije minute rada
- const kb=VJEZBE.filter(v=>v.vrsta=='kondicija'&&smije(v)).sort((a,b)=>b.kardio-a.kardio),lako=c.snaga=='umoran'||!svjez
- const izb=kb.slice(0,4),kr=lako?{rad:30,odmor:30,pauza:30}:{rad:izb.length==3?40:30,odmor:5,pauza:60},red=izb.length?(izb.length==1?[izb[0],izb[0]]:izb.length==2&&!lako?[...izb,...izb]:izb):[],tK=red.length*(kr.rad+kr.odmor)+kr.pauza
+ const kb=VJEZBE.filter(v=>(v.vrsta=='kondicija'||(v.vrsta=='oba'&&v.kardio>=70))&&!oda.includes(v)&&smije(v)).sort((a,b)=>b.kardio-a.kardio),lako=c.snaga=='umoran'||!svjez
+ const izb=[];while(izb.length<4){let n=null,s0=-9;for(const v of kb){if(izb.includes(v))continue;const s=v.kardio/100-nedavno(v.id)-.12*Math.max(0,R-v.razina)-izb.reduce((a,x)=>a+(x.fam&&x.fam==v.fam?.25:0)+(/burpee/.test(x.id)&&/burpee/.test(v.id)?.45:0)+(/climbers/.test(x.id)&&/climbers/.test(v.id)?.35:0),0);if(s>s0){s0=s;n=v}}if(!n)break;izb.push(n)}
+ const kr=lako?{rad:30,odmor:30,pauza:30}:{rad:izb.length==3?40:30,odmor:5,pauza:60},red=izb.length?(izb.length==1?[izb[0],izb[0]]:izb.length==2&&!lako?[...izb,...izb]:izb):[],tK=red.length*(kr.rad+kr.odmor)+kr.pauza
  let krug=red.length?Math.round((glavno-t)/tK):0;const najK=lako?5:8;krug=Math.max(0,Math.min(najK,krug))
  if(krug>0)bl.push({naziv:'Kondicija',vrsta:'kondicija',vj:red.map(v=>v.id),serije:krug,...kr})
- const zagr=['macka','superman','iskorak','tap'].filter(i=>kol!='bez'||VJ[i].koljeno=='Z'||i=='macka')
- const plan={zagr,ime:c.fokus.map((f,i)=>i?f.toLowerCase():f).join(' i ').replace(/ i (?=.* i )/g,', '),toplo,isteg,blokovi:bl};let uk=duljina(plan)
+ const zSve=['macka','birddog','inchworm','iskoraknatrag','most','superman','cucanj','tap'],zagr=zSve.filter(i=>kol!='bez'||VJ[i].koljeno=='Z'||i=='macka')
+ const radN=new Set(bl.flatMap(b=>b.vj.flatMap(i=>Object.keys(VJ[i].mi).filter(g=>VJ[i].mi[g]>=3)))),ist=['istkobra','istpretklon','istfigura4','istkuk','istprsa','istkvadriceps'].map(i=>[i,Object.keys(VJ[i].mi).reduce((a,g)=>a+(radN.has(g)?1:0),0)]).filter(([i])=>kol!='bez'||VJ[i].koljeno=='Z').sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,4).concat('macka')
+ const plan={zagr,ist,ime:c.fokus.map((f,i)=>i?f.toLowerCase():f).join(' i ').replace(/ i (?=.* i )/g,', '),toplo,isteg,blokovi:bl};let uk=duljina(plan)
  const manjak=c.min*60-uk;if(manjak>0&&manjak<=240)plan.isteg+=Math.floor(manjak/30)*30;uk=duljina(plan)
  // obrazloženje
  const dn=serijeMisica(bl),top=[...gr].filter(g=>dn[g]).sort((a,b)=>dn[b]-dn[a]).slice(0,3).map(g=>g.toLowerCase())
@@ -74,7 +78,7 @@ function slozi(c,pov,duljina){
  raz(`Zagrijavanje ide od laganog pokreta prema pokretima iz treninga (${toplo/60} min).`,'toplo')
  if(uk<c.min*60-300)raz(`Zadano je ${c.min} minuta, a predlažem ${Math.round(uk/60)}. S ovim izborom vježbi više serija po mišiću danas donosi sve manje.`,'sesija')
  if(tesko||np.n<0)raz(np.stanka>14?`Zadnji trening bio je prije ${np.stanka} dana, pa krećemo blaže: kraći rad i dulji odmor.`:'Prošli trening bio je vrlo težak, pa je danas rad kraći, a odmor dulji.','prilagodba','procjena')
- else if(np.n>0)raz(np.n>=3?'Dobro podnosiš treninge, pa danas dodajem seriju i težu vježbu kad je ima.':`Zadnji treninzi dobro su ti legli, pa svaka serija traje ${5*Math.min(2,np.n)} sekundi dulje. Više ponavljanja gradi snagu i mišić podjednako kao veća težina.`,'napredak')
+ else if(np.n>0)raz(np.n>=3?'Dobro podnosiš treninge, pa danas dodajem seriju i biram vježbe na vrhu tvoje razine.':`Zadnji treninzi dobro su ti legli, pa svaka serija traje ${5*Math.min(2,np.n)} sekundi dulje. Više ponavljanja gradi snagu i mišić podjednako kao veća težina.`,'napredak')
  if(osj)raz('Prošli put koljeno se javilo. Danas nema skokova, a vježbe koje ga savijaju idu zadnje u izbor.','bol','koljeno')
  raz(`Istezanje na kraju vraća gibljivost. Za to su dovoljne četiri minute, ostatak je smirivanje.`,'istez')
  const t7=teret(pov,0,7),t28=teret(pov,7,28)/3;if(t7&&t28&&sadD(pov)>27)raz(`Opterećenje zadnjih sedam dana je ${Math.round(t7)}, a prosjek prethodna tri tjedna ${Math.round(t28)}. ${t7>t28*1.5?'Skok je velik, pa ne dodaj još jedan težak trening.':'To je u uobičajenom rasponu.'} Računam ga kao minute puta težina.`,'rpe','procjena')

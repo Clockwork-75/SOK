@@ -8,6 +8,7 @@ HIIT i calisthenics bez sprava. Nacrtani 3D vježbač izvodi vježbe dok teče o
 
 - Coach složi trening prema pravilima iz literature, a uz svako pravilo stoji izvor.
 - Vlastite treninge slažeš vježbu po vježbu i spremaš pod svojim imenom.
+- 181 vježba s pokretom, mišićima i uputama, za četiri razine i različitu opremu.
 - Svaku vježbu možeš raditi i samu, pa odabrati sljedeću.
 - Puls uživo stiže sa sata ili trake koja ga emitira preko Bluetootha.
 

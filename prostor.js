@@ -14,6 +14,17 @@ function Gradi(){const P=[],N=[],C=[],H=[],I=[];const v=(p,n,m,t,h)=>{P.push(...
 function rekviziti(){const R={}
   R.bucica=Gradi().vrti([0,0,-.07],[0,0,1],[[0,.0145],[.14,.0145]],5,.12,16).vrti([0,0,.062],[0,0,1],[[0,0],[0,.046],[.008,.055],[.064,.055],[.072,.046],[.072,0]],5,.62,6,true).vrti([0,0,-.062],[0,0,-1],[[0,0],[0,.046],[.008,.055],[.064,.055],[.072,.046],[.072,0]],5,.62,6,true).gotovo()
   R.struna=Gradi().box([0,.004,0],[.78,.008,2.15],7,.16).gotovo()
+  // girja: ručka u ishodištu, tijelo niz os x (smjer prstiju)
+  {const G=Gradi();G.vrti([.075,0,0],[1,0,0],[[0,.03],[.02,.055],[.06,.092],[.11,.100],[.16,.086],[.195,.055],[.20,0]],5,.62,22);const p=[];for(let i=0;i<=14;i++){const f=-.42+i/14*(Math.PI+.84);p.push([.050-Math.sin(f)*.052,0,Math.cos(f)*.062])}G.cijev(p,.0155,5,.5);R.girja=G.gotovo()}
+  {const p=[];for(let i=0;i<=20;i++){const f=i/20*Math.PI;p.push([-Math.cos(f)*.325,Math.sin(f)*.325])}const G=Gradi().vrti([0,0,0],[0,1,0],p,5,.10,40);for(const h of[-.2,-.1,0,.1,.2]){const q=Math.sqrt(.325*.325-h*h)+.0012;G.vrti([0,h-.003,0],[0,1,0],[[0,q],[.006,q]],5,.5,40)}R.lopta=G.gotovo()}
+  // klupa 43 cm i stepenica 30 cm, obje uz os x
+  R.klupa=Gradi().box([0,.40,0],[1.10,.06,.34],5,.30).box([-.42,.185,0],[.06,.37,.28],5,.45).box([.42,.185,0],[.06,.37,.28],5,.45).box([0,.10,0],[.80,.04,.04],5,.45).gotovo()
+  R.stepenica=Gradi().box([0,.15,0],[.80,.30,.42],5,.22).box([0,.302,0],[.80,.008,.42],5,.36).gotovo()
+  R.zid=Gradi().box([0,1.15,-.03],[1.7,2.3,.05],5,.07).box([0,.05,0],[1.7,.10,.012],5,.18).gotovo()
+  R.stol=Gradi().box([0,.80,0],[1.15,.05,.80],5,.22).box([-.53,.39,-.34],[.06,.78,.06],5,.4).box([.53,.39,-.34],[.06,.78,.06],5,.4).box([-.53,.39,.34],[.06,.78,.06],5,.4).box([.53,.39,.34],[.06,.78,.06],5,.4).gotovo()
+  R.rucnik=Gradi().box([0,.006,0],[.42,.012,.24],5,.30).gotovo()
+  R.oslonac=Gradi().box([0,.17,0],[.70,.07,.07],5,.5).box([-.33,.07,0],[.05,.14,.30],5,.5).box([.33,.07,0],[.05,.14,.30],5,.5).gotovo()
+  {const G=Gradi();G.quad([-4,0,4],[4,0,4],[4,0,-4],[-4,0,-4],7,0);for(let i=-13;i<=13;i++)G.quad([-4,.0012,i*.3+.006],[4,.0012,i*.3+.006],[4,.0012,i*.3],[-4,.0012,i*.3],7,.7);R.traka=G.gotovo()}
   const S=Gradi()
   // pod: daske
   S.quad([-4.5,0,4.5],[4.5,0,4.5],[4.5,0,-2.7],[-4.5,0,-2.7],7,0);for(let i=0;i<30;i++){const x=-4.35+i*.3;S.quad([x,.0012,4.5],[x+.006,.0012,4.5],[x+.006,.0012,-2.7],[x,.0012,-2.7],7,.75);const z=-2.5+((i*1.37)%6.4);S.quad([x,.0012,z+.006],[x+.3,.0012,z+.006],[x+.3,.0012,z],[x,.0012,z],7,.75)}
@@ -42,3 +53,15 @@ function rekviziti(){const R={}
 function matUteg(K,info,s){const c=K.sd[s],i=K.id['hand'+s],q=info.R[i],f=Q.rot(q,c.f0),n=Q.rot(q,c.pn),o=V3.add(V3.add(info.X[i],f,.082),n,.030),z=V3.norm(V3.cross(f,n)),x=f,y=V3.cross(z,x);return new Float32Array([x[0],y[0],z[0],o[0],x[1],y[1],z[1],o[1],x[2],y[2],z[2],o[2]])}
 const matYaw=(yaw,p)=>{const a=yaw*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,s,p[0],0,1,0,p[1],-s,0,c,p[2]])}
 const okreni=(yaw,c)=>{const a=yaw*Math.PI/180;return[c[0]*Math.cos(a)+c[2]*Math.sin(a),c[1],-c[0]*Math.sin(a)+c[2]*Math.cos(a)]}
+
+// uteg koji drže obje šake: uz podlaktice ('G' bučica) ili girja
+function matObje(K,info,girja){const[a,b]=['L','R'].map(s=>{const c=K.sd[s],i=K.id['hand'+s],q=info.R[i],f=Q.rot(q,c.f0),n=Q.rot(q,c.pn);return{o:V3.add(V3.add(info.X[i],f,.082),n,.030),d:V3.norm(V3.sub(info.X[i],info.X[K.id['faA'+s]])),f}}),o=V3.mul(V3.add(a.o,b.o),.5),d=V3.norm(girja?V3.add(a.f,b.f):V3.add(a.d,b.d)),x0=V3.norm(V3.sub(a.o,b.o))
+  if(girja){const z=V3.norm(V3.sub(x0,V3.mul(d,V3.dot(x0,d)))),y=V3.cross(z,d);return new Float32Array([d[0],y[0],z[0],o[0],d[1],y[1],z[1],o[1],d[2],y[2],z[2],o[2]])}
+  const x=V3.norm(V3.sub(x0,V3.mul(d,V3.dot(x0,d)))),y=V3.cross(d,x);return new Float32Array([x[0],y[0],d[0],o[0],x[1],y[1],d[1],o[1],x[2],y[2],d[2],o[2]])}
+// rekvizit u prostoru lika: mjesto p, zaokret ry i kotrljanje rx u radijanima
+function matRek(yaw,c,p,ry=0,rx=0,zr=false){const s=okreni(yaw,c),w=okreni(yaw,[zr?-p[0]:p[0],p[1],p[2]]),q=Q.mul(Q.axis([0,1,0],yaw*D2+(zr?-ry:ry)),Q.axis([1,0,0],rx)),a=Q.rot(q,[1,0,0]),b=Q.rot(q,[0,1,0]),d=Q.rot(q,[0,0,1]);return new Float32Array([a[0],b[0],d[0],w[0]-s[0],a[1],b[1],d[1],w[1],a[2],b[2],d[2],w[2]-s[2]])}
+// sva oprema jedne vježbe u danom trenutku
+function oprema(K,inf,q,t,zr){const L=[],z=s=>zr?(s=='L'?'R':'L'):s;for(const u of q.uteg||'')L.push(u=='G'?['bucica',matObje(K,inf)]:['bucica',matUteg(K,inf,z(u))]);for(const u of q.girja||'')L.push(u=='G'?['girja',matObje(K,inf,1)]:['girja',matUteg(K,inf,z(u))])
+  const R=typeof q.rek=='function'?q.rek(((t/q.dur)%1+1)%1,inf,K):q.rek||[];for(const[ime,p,ry,rx,aps]of R)L.push([ime,aps?matRek(0,[0,0,0],p,ry,rx):matRek(q.yaw,q.c,p,ry,rx,zr)]);return L}
+// tlo koje klizi ispod lika u hodu; hodk je smjer hoda u stupnjevima
+function trakaMat(q,t,zr){const a=(zr?-1:1)*(q.hodk||0)*D2,s=-(((q.hod*t)%.3+.3)%.3);return matYaw(q.yaw+a/D2,okreni(q.yaw+a/D2,[0,0,s]))}

@@ -5,22 +5,27 @@ const POZA={hp:[0,.972,0],hr:[0,0,0],sp:[0,0,0],nk:[0,0,0],
   hL:[.30,.80,.06],hR:[-.30,.80,.06],fL:[.05,-1,.12],fR:[-.05,-1,.12],nL:[-1,0,0],nR:[1,0,0],eL:[.35,0,-1],eR:[-.35,0,-1],cL:[.28],cR:[.28],lL:[0,0],lR:[0,0],
   sL:[.115,0,.13],sR:[-.115,0,.13],rL:[0,9,0],rR:[0,-9,0],kL:[.16,0,1],kR:[-.16,0,1],tL:[1],tR:[1],
   // slobodne ruke: smjer nadlaktice i podlaktice u prostoru prsa, m=1 uključuje
-  uL:[.22,-.97,.06],uR:[-.22,-.97,.06],wL:[.10,-.93,.34],wR:[-.10,-.93,.34],mL:[0],mR:[0]}
+  uL:[.22,-.97,.06],uR:[-.22,-.97,.06],wL:[.10,-.93,.34],wR:[-.10,-.93,.34],mL:[0],mR:[0],
+  // noga iz kuka: [pregib, odmak, koljeno, gležanj, rotacija] u stupnjevima, g=1 uključuje; b=1: smjer ruke vrijedi u prostoru, ne u prsima
+  aL:[0,0,0,0,0],aR:[0,0,0,0,0],gL:[0],gR:[0],bL:[0],bR:[0],
+  // zaokret cijelog tijela oko njegove uzdužne osi
+  hv:[0]}
 const MEKE=Object.keys(POZA)
 function zrcali(k){const o={};for(const n in k){const v=k[n];if(n=='t'){o.t=v;continue}
-  if(n=='hp')o.hp=[-v[0],v[1],v[2]];else if(n=='hr'||n=='sp'||n=='nk')o[n]=[v[0],-v[1],-v[2]]
+  if(n=='hv')o.hv=[-v[0]];else if(n=='hp')o.hp=[-v[0],v[1],v[2]];else if(n=='hr'||n=='sp'||n=='nk')o[n]=[v[0],-v[1],-v[2]]
   else{const m=n[0]+(n[1]=='L'?'R':'L');o[m]=/^[hfneskuw]/.test(n)?[-v[0],v[1],v[2]]:n[0]=='r'?[v[0],-v[1],-v[2]]:v.slice()}}return o}
 // Kretanje: kroz ključne poze ide periodična putanja s najmanjim trzajem (Flash i Hogan 1985), pa su i ubrzanja glatka.
 // Kanali kasne jedan za drugim kao u tijela (trup, glava, nadlaktica, podlaktica, prsti).
 const UZ=200
-const MEK={hp:.050,hr:.060,sp:.075,nk:.095,h:.040,f:.055,n:.055,e:.060,u:.060,w:.062,m:.050,s:.030,r:.034,k:.060,t:.032,c:.070,l:.065}
+const MEK={hp:.050,hr:.060,sp:.075,nk:.095,h:.040,f:.055,n:.055,e:.060,u:.060,w:.062,m:.050,s:.030,r:.034,k:.060,t:.032,c:.070,l:.065,a:.055,g:.045,b:.05}
 const KASNI={sp:.030,nk:.075,u:.018,w:.060,c:.080,l:.025}
 const vrstaK=n=>/^(hp|hr|sp|nk)$/.test(n)?n:n[0]
 // rješava (tau^6 * D3'D3 + tezine) x = b za periodični niz; vraća funkciju rješavanja
 function glatko(W,tau,dur){const n=UZ,dt=dur/n,c=Math.pow(tau/dt,6),A=Array.from({length:n},()=>new Float64Array(n)),d=[-1,3,-3,1]
   for(let i=0;i<n;i++){A[i][i]+=W[i];for(let a=0;a<4;a++)for(let b=0;b<4;b++)A[(i+a)%n][(i+b)%n]+=c*d[a]*d[b]}
-  for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=A[i][j];for(let k=0;k<j;k++)s-=A[i][k]*A[j][k];A[i][j]=i==j?Math.sqrt(Math.max(s,1e-12)):s/A[j][j]}
-  return b=>{const y=new Float64Array(n);for(let i=0;i<n;i++){let s=b[i];for(let k=0;k<i;k++)s-=A[i][k]*y[k];y[i]=s/A[i][i]}for(let i=n-1;i>=0;i--){let s=y[i];for(let k=i+1;k<n;k++)s-=A[k][i]*y[k];y[i]=s/A[i][i]}return y}}
+  const od=i=>i>=n-3?0:Math.max(0,i-3)
+  for(let i=0;i<n;i++)for(let j=od(i);j<=i;j++){let s=A[i][j];for(let k=Math.max(od(i),od(j));k<j;k++)s-=A[i][k]*A[j][k];A[i][j]=i==j?Math.sqrt(Math.max(s,1e-12)):s/A[j][j]}
+  return b=>{const y=new Float64Array(n);for(let i=0;i<n;i++){let s=b[i];for(let k=od(i);k<i;k++)s-=A[i][k]*y[k];y[i]=s/A[i][i]}for(let i=n-1;i>=0;i--){let s=y[i];for(let k=i+1;k<n;k=k==i+3&&k<n-3?n-3:k+1)s-=A[k][i]*y[k];y[i]=s/A[i][i]}return y}}
 function krivulja(keys,dur,o={}){
   let prev={};for(const n of MEKE)prev[n]=POZA[n];const K=keys.map(k=>{const r={};for(const n of MEKE)r[n]=k[n]||prev[n];prev=r;return{t:k.t*dur,r}})
   const n=K.length,T={},dt=dur/UZ,mem={},razmak=K.map((k,i)=>{const a=K[(i+n-1)%n].t-(i?0:dur),b=K[(i+1)%n].t+(i==n-1?dur:0);return Math.min(.30,(b-a)/2)/dt})
@@ -63,7 +68,7 @@ function Kostur(T){const{bones:B,J,id}=T,n=B.length,R=Array(n),X=Array(n),mats=n
   const twist=(q,ax)=>{const p=dot([q[0],q[1],q[2]],ax),l=Math.hypot(p,q[3])||1;return[ax[0]*p/l,ax[1]*p/l,ax[2]*p/l,q[3]/l]}
   function rijesi(P,o={}){const info={over:0}
     const gy=Q.axis([0,1,0],(o.yaw||0)*D2),gp=o.pos||[0,0,0]
-    set('pelvis',E(P.hr),P.hp)
+    set('pelvis',P.hv[0]?Q.mul(E(P.hr),Q.axis([0,1,0],P.hv[0]*D2)):E(P.hr),P.hp)
     const s3=E(P.sp.map(x=>x/3));loc('spA',s3);loc('spB',s3);loc('chest',s3)
     loc('neck',E(P.nk.map(x=>x*.5)));loc('head',E(P.nk.map(x=>x*.5)))
     const ch=id.chest
@@ -71,9 +76,9 @@ function Kostur(T){const{bones:B,J,id}=T,n=B.length,R=Array(n),X=Array(n),mats=n
       let hp=P['h'+s],hf=norm(P['f'+s]),hn=P['n'+s],el=P['e'+s]
       if(cs){hp=add(X[ch],Q.rot(R[ch],sub(hp,J.chest)));hf=Q.rot(R[ch],hf);hn=Q.rot(R[ch],hn);el=Q.rot(R[ch],el)}
       if(o.pod&&o.pod[s])hp=add(hp,norm(hn),-c.dep)
-      const mf=Math.max(0,Math.min(1,P['m'+s][0])),uF=Q.rot(R[ch],norm(P['u'+s])),wF=Q.rot(R[ch],norm(P['w'+s]))
+      const mf=Math.max(0,Math.min(1,P['m'+s][0])),bm=P['b'+s][0],uS=v=>bm>0?norm(mix(Q.rot(R[ch],norm(v)),norm(v),Math.min(1,bm))):Q.rot(R[ch],norm(v)),uF=uS(P['u'+s]),wF=uS(P['w'+s]),uC=bm>0?Q.rot(Q.inv(R[ch]),uF):norm(P['u'+s])
       // ključna kost prati ruku
-      const i=id['clav'+s],S1=add(X[ch],Q.rot(R[ch],sub(c.S,J.chest))),dl=norm(mix(Q.rot(Q.inv(R[ch]),norm(sub(hp,S1))),norm(P['u'+s]),mf)),el0=Math.acos(Math.max(-1,Math.min(1,-dl[1])))/D2,e1_=Math.max(0,Math.min(1,(el0-70)/105)),up=34*e1_*e1_*(3-2*e1_),fw=(dl[2]*13+dl[0]*k*-6)*(1-.7*e1_)
+      const i=id['clav'+s],S1=add(X[ch],Q.rot(R[ch],sub(c.S,J.chest))),dl=norm(mix(Q.rot(Q.inv(R[ch]),norm(sub(hp,S1))),uC,mf)),el0=Math.acos(Math.max(-1,Math.min(1,-dl[1])))/D2,e1_=Math.max(0,Math.min(1,(el0-70)/105)),up=34*e1_*e1_*(3-2*e1_),fw=(dl[2]*13+dl[0]*k*-6)*(1-.7*e1_)
       loc('clav'+s,Q.mul(Q.axis([0,1,0],-k*(fw+P['l'+s][1])*D2),Q.axis([0,0,1],k*(up+P['l'+s][0])*D2)))
       child('uaA'+s,Q.id());const S=X[id['uaA'+s]]=add(X[id['uaA'+s]],Q.rot(R[ch],[-k*.026*e1_,.010*e1_,0]));if(mf>0){const m1=add(S,uF,c.la),e1=add(m1,wF,c.lb),d1=norm(sub(e1,S)),q1=sub(sub(m1,S),mul(d1,dot(sub(m1,S),d1))),sv=len(q1),pl=norm(add(mul(norm(q1),Math.min(1,sv*14)),norm(el),Math.max(0,1-sv*14)+.02));hp=mix(hp,e1,mf);el=norm(mix(norm(el),pl,mf))
         const sk=norm(add(wF,uF,.10)),hn0=norm(sub(hn,mul(sk,dot(hn,sk))));hf=norm(mix(hf,sk,mf));hn=norm(sub(hn,mul(hf,dot(hn,hf))))}
@@ -87,8 +92,10 @@ function Kostur(T){const{bones:B,J,id}=T,n=B.length,R=Array(n),X=Array(n),mats=n
       for(let f=1;f<6;f++)for(let q=1;q<4;q++){if(f==1){const tx=norm(cross(norm(sub(J['f13'+s],J['f11'+s])),add(c.pn,norm(sub(J['f51'+s],J['f21'+s])),.8)));loc(`f1${q}${s}`,Q.axis(tx,cu*[.5,.55,.7][q-1]))}
         else loc(`f${f}${q}${s}`,Q.axis(ax,(cu<0?cu*[.35,.1,0][q-1]:cu*[1.15,1.45,.95][q-1])+(cu>0&&cu<.6?(f-2)*.06*cu:0)))}
       // noga
-      loc('thA'+s,Q.id());const Hh=X[id['thA'+s]],fr=P['r'+s],yq=Q.axis([0,1,0],fr[1]*D2),fq=Q.mul(yq,Q.mul(Q.axis([1,0,0],fr[0]*D2),Q.axis([0,0,1],fr[2]*D2))),an=add(P['s'+s],Q.rot(fq,sub(c.A,c.ball)))
-      const g=ik(Hh,an,c.l1,c.l2,P['k'+s]);info.over=Math.max(info.over,g.over)
+      loc('thA'+s,Q.id());const Hh=X[id['thA'+s]],fr=P['r'+s],yq=Q.axis([0,1,0],fr[1]*D2),fq0=Q.mul(yq,Q.mul(Q.axis([1,0,0],fr[0]*D2),Q.axis([0,0,1],fr[2]*D2)));let fq=fq0,an=add(P['s'+s],Q.rot(fq,sub(c.A,c.ball))),kp=P['k'+s]
+      const gm=Math.max(0,Math.min(1,P['g'+s][0]));if(gm>0){const[fl,ab,kn,gl,ro]=P['a'+s].map(x=>x*D2),d1=[k*Math.sin(ab),-Math.cos(ab)*Math.cos(fl),Math.cos(ab)*Math.sin(fl)],p0=[0,Math.sin(fl),Math.cos(fl)],pl=Q.rot(Q.axis(d1,-k*ro),norm(sub(p0,mul(d1,dot(p0,d1))))),d2=sub(mul(d1,Math.cos(kn)),mul(pl,Math.sin(kn))),zf=add(mul(pl,Math.cos(kn)),d1,Math.sin(kn)),B0=R[0]
+        const a1=add(add(Hh,Q.rot(B0,d1),c.l1),Q.rot(B0,d2),c.l2),q1=Q.mul(B0,Q.mul(Q.mul(Q.frame(mul(d2,-1),zf),Q.inv(Q.frame([0,1,0],[0,0,1]))),Q.axis([1,0,0],gl)));an=mix(an,a1,gm);an[1]+=.36*gm*(1-gm);fq=Q.slerp(fq0,q1,gm);kp=mix(kp,Q.rot(B0,pl),gm)}
+      const g=ik(Hh,an,c.l1,c.l2,kp);info.over=Math.max(info.over,g.over)
       const qt=Q.mul(Q.frame(sub(g.m,Hh),g.p),c.tq),pq=R[0],sw2=Q.mul(Q.fromTo(Q.rot(pq,sub(c.K,c.H)),sub(g.m,Hh)),pq)
       R[id['thA'+s]]=Q.slerp(sw2,qt,.5);R[id['thB'+s]]=qt;X[id['thB'+s]]=add(Hh,Q.rot(qt,sub(J['thB'+s],c.H)))
       R[id['shin'+s]]=Q.mul(Q.frame(sub(g.e,g.m),g.p),c.sq);X[id['shin'+s]]=g.m;R[id['foot'+s]]=fq;X[id['foot'+s]]=g.e
