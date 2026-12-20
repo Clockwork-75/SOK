@@ -187,5 +187,5 @@ const start=async()=>{const h=location.hash.slice(1);if(P[h])St.pogled=h;if(St.p
   try{T=napraviTelo(Uint8Array.from(atob(MODEL_B64.replace(/\s/g,'')),c=>c.charCodeAt(0)).buffer);T.slike=await Promise.all(['reljef','koza','tenisica','obrva'].map(n=>new Promise((y,x)=>{const i=new Image;i.onload=()=>y(i);i.onerror=()=>x(Error('tekstura '+n));i.src=TEKSTURE[n]})));T.rekviziti=rekviziti();K=Kostur(T);C=Crtac(cv,T);spreman=true;$('#ucitavam').remove();crtaj();requestAnimationFrame(petlja)}catch(e){$('#ucitavam').textContent='Crtež se nije učitao: '+e.message}}
 window.HIT={film:{scena,kamera,cv,stani:v=>{spreman=v}},St,Tr,Zv,segmenti,predlozi,slusaj,poza:()=>poza}
 start()
-if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})
+if('serviceWorker'in navigator&&location.protocol=='https:'){const imao=!!navigator.serviceWorker.controller;let jednom=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!imao||jednom)return;jednom=true;const o=()=>Tr.ide||prozor.open?setTimeout(o,3000):location.reload();o()});navigator.serviceWorker.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
 }
