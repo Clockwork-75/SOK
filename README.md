@@ -23,3 +23,7 @@ Ovo nije liječnički savjet.
 - Figura: MakeHuman (CC0). Reljef mišića: Mindfront (CC0).
 - Tenisice: culturalibre i yanix, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), prerađene.
 - Font: Sofia Sans, [SIL Open Font License 1.1](https://openfontlicense.org/).
+
+## Coach i program
+
+`coach.js` slaže jedan trening i mijenja samo odabranu vježbu za onu sličnog učinka. `program.js` slaže program od 4 do 12 tjedana: dvije faze, lakši tjedan, završna provjera i prilagodba prema ocjenama. Koljeno se uzima u obzir samo kad je označeno.
