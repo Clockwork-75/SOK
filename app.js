@@ -40,7 +40,7 @@ const cv=$('#crtez'),vitruv=$('#vitruv');let kv=1.3,sporo=0,zadnje=0
 function kamera(v,r,W,H){const fov=24,q=POKRETI[v.id],ul=St.pogled=='ulaz'&&!Tr.ide,[ow,oh]=v.o,ppm=ul?r.width/2.5:Math.min(r.width*.94/ow,r.height*.94/oh),d=H/(2*Math.tan(fov/2*D2)*ppm),cy=ul?1.03:q.c[1]
   return{oko:[0,cy+(ul?0:d*.115),d],cilj:[0,cy,0],fov,ox:2*(r.left+r.width/2)/W-1,oy:1-2*(r.top+r.height/2)/H}}
 function postavi(q,P,yaw){const inf=K.rijesi(P,opcije(q,yaw)),s=okreni(yaw,q.c);for(let i=0;i<K.n;i++){K.mats[i*12+3]-=s[0];K.mats[i*12+11]-=s[2]}for(const x of inf.X){x[0]-=s[0];x[2]-=s[2]}return inf}
-function scena(v,t,zr,kam,w,h,dpr,o={}){let q=POKRETI[v.id];if(o.ulaz&&v.id=='jacks')q={...q,yaw:0};let P=o.gol?q.f(t):zivo(q,t);if(zr)P=zrcali(P);const inf=postavi(q,P,q.yaw),rek=o.gol||o.ulaz?[]:q.hod?[['traka',trakaMat(q,t,zr)]]:[['soba'],...(q.bezStrune?[]:[['struna',matYaw(q.yaw,[0,0,0])]])];rek.push(...oprema(K,inf,q,t,zr))
+function scena(v,t,zr,kam,w,h,dpr,o={}){let q=POKRETI[v.id];if(o.ulaz&&v.id=='jacks')q=Object.create(q,{yaw:{value:0}});let P=o.gol?q.f(t):zivo(q,t);if(zr)P=zrcali(P);const inf=postavi(q,P,q.yaw),rek=o.gol||o.ulaz?[]:q.hod?[['traka',trakaMat(q,t,zr)]]:[['soba'],...(q.bezStrune?[]:[['struna',matYaw(q.yaw,[0,0,0])]])];rek.push(...oprema(K,inf,q,t,zr))
   C.crtaj({mats:K.mats,rek,w,h,dpr,kam,fokus:[0,q.c[1],0],boje:o.boje||boje,fade:o.fade??.72,okvir:o.okvir,prozirno:o.gol||o.ulaz,sjeme:o.sjeme||0})}
 function petlja(ts){requestAnimationFrame(petlja);const pravo=Math.max(0,Math.min(5,(ts-zadnje)/1000||0)),dt=Math.min(.1,pravo);zadnje=ts;if(!spreman)return
   if(Tr.ide)Tr.korak(pravo);if(!Tr.stoji)poza.t+=dt*tempo
