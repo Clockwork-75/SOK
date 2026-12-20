@@ -27,3 +27,7 @@ Ovo nije liječnički savjet.
 ## Coach i program
 
 `coach.js` slaže jedan trening i mijenja samo odabranu vježbu za onu sličnog učinka. `program.js` slaže program od 4 do 12 tjedana: dvije faze, lakši tjedan, završna provjera i prilagodba prema ocjenama. Koljeno se uzima u obzir samo kad je označeno.
+
+## Računi
+
+Svatko tko otvori aplikaciju napravi svoj račun (ime i lozinka, bez odobrenja). Program, povijest i postavke vezani su uz račun i sinkroniziraju se između uređaja preko privatnog poslužitelja; na zajedničkom uređaju bira se tko trenira. Aplikacija radi i bez interneta, a promjene šalje kad se veza vrati. Lozinke se na poslužitelju čuvaju samo kao scrypt sažetak.

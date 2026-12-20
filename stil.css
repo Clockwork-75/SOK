@@ -193,3 +193,14 @@ svg{display:block}.na-ulazu #nav{display:none}.na-ulazu #glavno,.na-ulazu .pogle
 .kvad{display:flex;gap:5px}.kvad i{width:16px;height:16px;border-radius:5px;border:2px solid var(--crta)}.kvad .da{background:var(--zelena);border-color:var(--zelena)}.kvad .pre{background:var(--crta)}.kvad .sad{border-color:var(--crvena)}
 .fazan{padding:16px 0 8px;font:800 22px/1 var(--usko);border-bottom:1px solid var(--crta)}.dan{padding:0 0 14px 52px;display:grid;gap:3px}.dan p:first-child{display:flex;justify-content:space-between;gap:10px}.dan p:first-child span{color:var(--siva);font-size:15px;white-space:nowrap}
 .provjera{display:grid;grid-template-columns:1fr repeat(3,58px);gap:8px 6px;align-items:center}.provjera>span{display:grid;line-height:1.2}.provjera small{font-size:14px;color:var(--siva)}.provjera>small{text-align:right}.provjera b{font:800 27px/1 var(--usko);text-align:right}.provjera .uspjeh{color:var(--zelena)}
+/* račun */
+#racun{position:fixed;inset:0;z-index:50;background:var(--papir);overflow-y:auto;display:grid;place-items:center;padding:calc(24px + var(--gore,0px)) 20px calc(24px + var(--dolje,0px))}#racun[hidden]{display:none}
+.racun-okvir{width:min(440px,100%);display:grid;gap:16px}.racun-okvir h1{width:150px;justify-self:center;margin-bottom:6px}.racun-okvir h1 svg{width:100%;height:auto;display:block}
+.racun-okvir h2{font:800 30px/1 var(--usko)}.racuni{display:grid;gap:10px}.racuni .gumb{width:100%}.racun-okvir form .gumb.crven{width:100%;margin-top:4px}.racun-okvir .niz .cip{flex:1}
+.ili{text-align:center;color:var(--siva);font-size:15px}.greska{color:var(--crvena);font-weight:600;min-height:0}.greska:empty{display:none}
+.kvacica{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.35}.kvacica input{width:22px;height:22px;flex:none;accent-color:var(--crvena);margin-top:1px}
+.pitaj .cip{min-height:44px}body.prijava #ucitavam{display:none}
+.tko{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 9px;border-radius:22px;background:var(--ploha);font-weight:600;font-size:16px;color:var(--tinta);max-width:46vw}
+.tko svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.tko span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zaglavlje .tko{margin-left:auto}.ulaz>.tko{position:absolute;z-index:3;top:calc(14px + var(--gore,0px));right:calc(14px + var(--des,0px))}
+#prozor .skupina>.gumb{width:100%}

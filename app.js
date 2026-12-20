@@ -4,10 +4,10 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const mmss=s=>{s=Math.max(0,Math.round(s));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
 const kom=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c)
-const cuvaj=(k,v)=>{try{localStorage.setItem('olovka.'+k,JSON.stringify(v))}catch{}},citaj=(k,d)=>{try{return JSON.parse(localStorage.getItem('olovka.'+k))??d}catch{return d}}
+const cuvaj=(k,v)=>{try{const s=JSON.stringify(v),kk=Racun.kljuc(k);if(localStorage.getItem(kk)===s)return;localStorage.setItem(kk,s);Racun.promjena(k)}catch{}},citaj=(k,d)=>{try{return JSON.parse(localStorage.getItem(Racun.kljuc(k)))??d}catch{return d}}
 const javi=t=>{const p=$('#poruka');p.textContent=t;p.className='da';clearTimeout(javi.t);javi.t=setTimeout(()=>p.className='',2200)}
 const ik={danas:'M4 11 12 4l8 7v9h-5v-6H9v6H4z',vjezbe:'M3 12h18M6 7v10M18 7v10M3 10v4M21 10v4',slozi:'M4 6h10M4 12h16M4 18h7M18 3v6M15 6h6',coach:'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5',
-  pauza:'M8 5v14M16 5v14',dalje:'M5 5l9 7-9 7zM18 5v14',natrag:'M19 5l-9 7 9 7zM6 5v14',zvuk:'M4 9h4l5-4v14l-5-4H4zM17 9c1.500 2 1.500 4 0 6',bez:'M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6',x:'M6 6l12 12M18 6 6 18',lijevo:'M15 5l-7 7 7 7',desno:'M9 5l7 7-7 7'}
+  pauza:'M8 5v14M16 5v14',dalje:'M5 5l9 7-9 7zM18 5v14',natrag:'M19 5l-9 7 9 7zM6 5v14',zvuk:'M4 9h4l5-4v14l-5-4H4zM17 9c1.500 2 1.500 4 0 6',bez:'M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6',x:'M6 6l12 12M18 6 6 18',lijevo:'M15 5l-7 7 7 7',desno:'M9 5l7 7-7 7',osoba:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.600-3.600 3.700-5.500 7.500-5.500s6.900 1.900 7.500 5.500'}
 const ikona=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ik[n]}"/></svg>`
 
 // ── planovi i intervali ──
@@ -30,7 +30,12 @@ const misici_=ids=>{const m={};for(const id of ids)for(const g in VJ[id].mi)m[g]
 // ── stanje ──
 const DEMO={ime:'Pokazni trening',opis:'Deset vježbi redom',priprema:6,toplo:0,isteg:0,blokovi:[{vj:['jacks','row','climbers','mrtvo','sklek','iskorak','tap','burpee0','superman','burpee'],serije:1,rad:24,odmor:8}]}
 const St={pogled:'ulaz',vj:'mrtvo',filtar:'Sve',slog:citaj('slog',{vj:['climbers','row','iskorak','superman'],serije:4,rad:40,odmor:20,redom:false,toplo:360,isteg:360}),
-  coach:{rucno:false,fokus:['Leđa','Trup'],koljeno:'ok',skokovi:false,tekst:'',nacin:'trening',pr:{cilj:'oboje',nagl:['Leđa','Trup'],tj:10,dana:3},...citaj('postavke',{razina:2,oprema:['Bučice'],min:45,tezina:'srednje'})},trazi:'',filtarS:'Sve',filtarO:'Sva oprema',samo:citaj('samo',{serije:4,rad:40,odmor:20}),uredjujem:null,zvuk:citaj('zvuk',true),glas:citaj('glas',true),spremljeni:citaj('programi',[]),povijest:citaj('povijest',[]),program:citaj('program',null)}
+  coach:{},trazi:'',filtarS:'Sve',filtarO:'Sva oprema',samo:citaj('samo',{serije:4,rad:40,odmor:20}),uredjujem:null,zvuk:citaj('zvuk',true),glas:citaj('glas',true),spremljeni:citaj('programi',[]),povijest:citaj('povijest',[]),program:citaj('program',null)}
+// podaci korisnika: čitaju se nakon prijave i kad stignu promjene s drugog uređaja
+function ucitajSt(){Object.assign(St,{slog:citaj('slog',{vj:['climbers','row','iskorak','superman'],serije:4,rad:40,odmor:20,redom:false,toplo:360,isteg:360}),
+  coach:{rucno:false,fokus:['Leđa','Trup'],koljeno:'ok',skokovi:false,tekst:'',nacin:'trening',pr:{cilj:'oboje',nagl:['Leđa','Trup'],tj:10,dana:3},...St.coach,...citaj('postavke',{razina:2,oprema:['Bučice'],min:45,tezina:'srednje'})},
+  samo:citaj('samo',{serije:4,rad:40,odmor:20}),zvuk:citaj('zvuk',true),glas:citaj('glas',true),spremljeni:citaj('programi',[]),povijest:citaj('povijest',[]),program:citaj('program',null)})}
+ucitajSt()
 let T,K,C,poza={id:'mrtvo',t:0,zr:false},tempo=1,boje={papir:'#fbfaf7',tinta:'#17181c',lik:'#ffffff',crv:'#d92a1a'},cilj={...boje},spreman=false
 const BIJELO={...boje},PLAVO={papir:'#2347d6',tinta:'#0a1650',lik:'#ffffff',crv:'#ffffff'}
 
@@ -57,6 +62,24 @@ function pokazi(id,zr=false,odmah=false){const kljuc=id+zr;if(pokazi.k==kljuc&&!
 function karta(c,mi){if(!c||!spreman)return;const w=c.clientWidth,h=Math.round(w*1.02);if(!w)return;c.style.height=h+'px';const d=Math.min(2,devicePixelRatio||1),W=Math.round(w*d),Hh=Math.round(h*d);c.width=W;c.height=Hh;C.misici(naslikajMisice(mi))
   const x=c.getContext('2d'),ss=W<1000?2:1.4,bw=Math.round(W*.5*ss),bh=Math.round(Hh*ss);x.imageSmoothingQuality='high';for(const[i,yaw]of[[0,12],[1,192]]){K.rijesi(STAV(),{yaw});const uz=bw/bh,vis=1.98,sir=.98,t=Math.tan(10*D2),dd=Math.max(vis/(2*t),sir/(2*t*uz));C.crtaj({mats:K.mats,w:bw,h:bh,dpr:d*ss*.62,kam:{oko:[0,1.0,dd],cilj:[0,.925,0],fov:20},boje:BIJELO,karta:1,prozirno:1,fokus:[0,.9,0]});x.drawImage(cv,0,0,bw,bh,Math.round(i*W/2),0,Math.round(W/2),Hh)}}
 const mini=(id,k='mini')=>`<img class="${k}" src="slike/${id}.webp" alt="" width="450" height="351" loading="lazy" decoding="async">`
+
+// ── račun ──
+const tkoGumb=()=>`<button class="tko" data-a="racun" aria-label="Račun: ${esc(Racun.ime())}">${ikona('osoba')}<span>${esc(Racun.ime())}</span></button>`
+function stanjeSink(){const s=Racun.stanje,m=s.zadnja?Math.round((Date.now()-s.zadnja)/6e4):null
+  return s.posao?'Spremam u oblak…':s.greska=='bez mreže'?'Nema interneta. Sve je spremljeno na ovom uređaju i otići će u oblak kad se veza vrati.':s.greska=='prijava'?'Prijava je istekla, prijavi se ponovno.':s.greska?'Spremanje u oblak nije uspjelo: '+s.greska:Racun.neposlano()?'Čeka slanje u oblak.':m==null?'Još nije spremljeno u oblak.':'Sve je spremljeno u oblak'+(m<1?' upravo sada.':m<60?', prije '+kom(m,'minutu','minute','minuta')+'.':'.')}
+function prozorRacuna(){otvori(`<h2 id="prozornaslov">${esc(Racun.ime())}</h2><p id="sinkstanje">${stanjeSink()}</p><p class="sitno">Tvoj program, povijest i postavke prate te na svaki uređaj na kojem se prijaviš.</p>
+  <div class="skupina"><button class="gumb lagan mali" data-a="r-sink">Spremi u oblak sada</button><button class="gumb lagan mali" data-a="r-drugi">${Racun.drugi()?'Promijeni korisnika':'Prijavi drugog korisnika'}</button><button class="gumb lagan mali" data-a="r-loz">Promijeni lozinku</button><button class="gumb lagan mali" data-a="r-odjava">Odjavi se s ovog uređaja</button></div>
+  <p class="sitno">Odjava briše tvoje podatke s ovog uređaja. Na poslužitelju ostaju i vrate se kad se ponovno prijaviš.</p><button class="gumb crven mali" data-a="zatvori-prozor">Zatvori</button>`)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a
+  if(a=='racun')prozorRacuna()
+  else if(a=='r-sink'){$('#sinkstanje').textContent='Spremam u oblak…';await Racun.sinkroniziraj();if(prozor.open)$('#sinkstanje').textContent=stanjeSink()}
+  else if(a=='r-drugi'){prozor.close();Racun.promijeni()}
+  else if(a=='r-odjava'){if(Racun.neposlano())await Racun.sinkroniziraj();if(!Racun.neposlano())return Racun.odjava()
+    otvori(`<h2 id="prozornaslov">Odjaviti se?</h2><p>Neke promjene još nisu stigle u oblak jer nema veze s poslužiteljem. Ako se sada odjaviš, izgubit ćeš ih.</p><div class="skupina"><button class="gumb crven mali" data-a="zatvori-prozor">Ostani prijavljen</button><button class="gumb lagan mali" data-a="r-odjava-da">Svejedno se odjavi</button></div>`)}
+  else if(a=='r-odjava-da')Racun.odjava()
+  else if(a=='r-loz')otvori(`<h2 id="prozornaslov">Promijeni lozinku</h2><form id="lozforma" class="skupina"><label for="lstara"><b>Sadašnja lozinka</b></label><div class="pitaj"><input id="lstara" type="password" autocomplete="current-password" required></div><label for="lnova"><b>Nova lozinka</b> <span class="sitno">barem 8 znakova</span></label><div class="pitaj"><input id="lnova" type="password" minlength="8" autocomplete="new-password" required></div><p class="greska" role="alert"></p><button class="gumb crven">Promijeni</button></form><p class="sitno">Na tvojim drugim uređajima trebat ćeš se ponovno prijaviti.</p><button class="gumb lagan mali" data-a="zatvori-prozor">Odustani</button>`)})
+document.addEventListener('submit',async e=>{if(e.target.id!='lozforma')return;const b=$('.gumb',e.target);b.disabled=true
+  try{await Racun.lozinka($('#lstara').value,$('#lnova').value);prozor.close();javi('Lozinka je promijenjena')}catch(x){$('.greska',e.target).textContent=x.kod?x.message:'Nema veze s poslužiteljem.';b.disabled=false}})
 
 // ── prozor: spremanje i puls ──
 const prozor=$('#prozor');prozor.addEventListener('click',e=>{if(e.target==prozor)prozor.close()})
@@ -165,11 +188,11 @@ function progKlik(a,b,v,id){const c=St.coach,r=c.pr,p=St.program,sp=()=>{cuvaj('
 const P={
 ulaz(){const p=danasnji(),min=Math.round(traje(segmenti(p))/60),n=VJEZBE.length;ulI=1;ulKad=performance.now()+7200;pokazi(ULAZ[0])
   const st=(v,t,o)=>`<button data-a="idi" data-v="${v}">${ikona(v)}<span><strong>${t}</strong><small>${o}</small></span>${ikona('desno')}</button>`
-  return`<div class="pogled ulaz"><div class="plakat"><div class="okno"></div></div>
+  return`<div class="pogled ulaz">${tkoGumb()}<div class="plakat"><div class="okno"></div></div>
   <div class="ulaz-dolje"><div class="ime"><h1 aria-label="ŠOK">${LOGO}</h1><p class="geslo">HIIT i<br>calisthenics</p></div><button class="gumb crven" data-a="kreni-danas">Kreni odmah, ${min} min</button>
   <nav class="ulaz-izb" aria-label="Izbornik">${st('danas','Danas',esc(p.ime))}${st('vjezbe','Vježbe','Radi vježbu po vježbu')}${st('slozi','Složi','Svoj trening pod svojim imenom')}${st('coach','Coach','Neka ti on složi trening')}</nav></div></div>`},
 danas(){const p=danasnji(),us=uTijeku(),S=segmenti(p),vv=[...new Set(p.blokovi.flatMap(b=>b.vj))],mn=k=>Math.round(S.filter(s=>s.tip=='rad'&&s.vrsta==k).reduce((a,s)=>a+s.s,0)/60),d=new Date().toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'long'});pokazi(p.blokovi[0].vj[0])
-  return`<div class="pogled danas"><div class="stupac tekst"><div class="zaglavlje"><button class="znak" data-a="idi" data-v="ulaz" aria-label="ŠOK, ulazni zaslon">${LOGO}</button><p>${esc(d[0].toUpperCase()+d.slice(1))}</p></div><h1>${esc(p.ime)} za ${Math.round(traje(S)/60)} minuta</h1>${us?`<p>Program: ${Math.floor(us.i/St.program.dana)+1}. tjedan od ${St.program.tj}, ${us.i%St.program.dana+1}. trening od ${St.program.dana}.</p>`:''}<div class="brojke"><div><b>${vv.length}</b><span>${kom(vv.length,'vježba','vježbe','vježbi').split(' ')[1]}</span></div><div><b>${mn('snaga')}</b><span>min rada snage</span></div><div><b>${mn('kondicija')}</b><span>min rada kondicije</span></div></div>
+  return`<div class="pogled danas"><div class="stupac tekst"><div class="zaglavlje"><button class="znak" data-a="idi" data-v="ulaz" aria-label="ŠOK, ulazni zaslon">${LOGO}</button><p>${esc(d[0].toUpperCase()+d.slice(1))}</p>${tkoGumb()}</div><h1>${esc(p.ime)} za ${Math.round(traje(S)/60)} minuta</h1>${us?`<p>Program: ${Math.floor(us.i/St.program.dana)+1}. tjedan od ${St.program.tj}, ${us.i%St.program.dana+1}. trening od ${St.program.dana}.</p>`:''}<div class="brojke"><div><b>${vv.length}</b><span>${kom(vv.length,'vježba','vježbe','vježbi').split(' ')[1]}</span></div><div><b>${mn('snaga')}</b><span>min rada snage</span></div><div><b>${mn('kondicija')}</b><span>min rada kondicije</span></div></div>
   <div class="skupina">${profil(S)}${LEG}</div><div class="niz"><button class="gumb crven" data-a="kreni-danas">Kreni</button><button class="gumb lagan" data-a="idi" data-v="coach">${us?'Pogledaj program':'Promijeni s coachem'}</button><button class="gumb lagan" data-a="puls">${Puls.stanje=='nema'?'Poveži puls':'Puls je povezan'}</button></div>
   <div class="spremljeni">${St.spremljeni.map((q,i)=>`<div class="red dvored"><button data-a="program" data-i="${i}"><span>${esc(q.ime)}<small>${kom(q.blokovi[0].vj.length,'vježba','vježbe','vježbi')}, ${kom(q.blokovi[0].serije,'serija','serije','serija')}</small></span><b>${mmss(traje(segmenti(q)))}</b></button><button class="zam" data-a="uredi" data-i="${i}">Uredi</button></div>`).join('')}<button class="red" data-a="demo"><span>Pokazni trening<small>Deset vježbi redom, za upoznavanje</small></span><b>${mmss(traje(segmenti(DEMO)))}</b></button>${St.povijest.slice(0,2).map(z=>`<div class="red"><span>${esc(z.ime)}<small>odrađeno ${esc(z.kad)}${z.puls?`, puls ${z.puls.pros}, najviši ${z.puls.naj}`:''}</small></span><b>${mmss(z.s)}</b></div>`).join('')}</div></div><div class="okno"></div></div>`},
 vjezbe(){const L=izbor(St.filtar,St.filtarO,St.trazi),G={};for(const v of L)(G[v.dio]??=[]).push(v)
@@ -226,7 +249,7 @@ document.addEventListener('keydown',e=>{if(!Tr.ide||prozor.open)return;if(e.code
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&Tr.ide&&!Tr.stoji)Tr.pauza()})
 let rz,rw=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth==rw)return;rw=innerWidth;kv=Math.max(kv,1);const u=$('#coachtekst');if(u)St.coach.tekst=u.value;if(!Tr.ide)crtaj();else if(Tr.mi)karta($('#gotovo .karta'),Tr.mi)},160)})
 const hs=()=>{const h=location.hash.slice(1);if(P[h]&&h!=St.pogled&&!Tr.ide)idi(h)};addEventListener('hashchange',hs)
-const start=async()=>{const h=location.hash.slice(1);if(P[h])St.pogled=h;if(St.pogled=='ulaz'){crtaj();$('#ucitavam').classList.add('tiho')}
+const start=async()=>{await Racun.pripremi();ucitajSt();Racun.stanje.mozeSad=()=>!Tr.ide;Racun.stanje.naPromjenu=()=>{ucitajSt();if(!Tr.ide&&!prozor.open)crtaj()};const h=location.hash.slice(1);if(P[h])St.pogled=h;if(St.pogled=='ulaz'){crtaj();$('#ucitavam').classList.add('tiho')}
   try{T=napraviTelo(Uint8Array.from(atob(MODEL_B64.replace(/\s/g,'')),c=>c.charCodeAt(0)).buffer);T.slike=await Promise.all(['reljef','koza','tenisica','obrva'].map(n=>new Promise((y,x)=>{const i=new Image;i.onload=()=>y(i);i.onerror=()=>x(Error('tekstura '+n));i.src=TEKSTURE[n]})));T.rekviziti=rekviziti();K=Kostur(T);C=Crtac(cv,T);spreman=true;$('#ucitavam').remove();crtaj();requestAnimationFrame(petlja)}catch(e){$('#ucitavam').textContent='Crtež se nije učitao: '+e.message}}
 window.HIT={film:{scena,kamera,cv,stani:v=>{spreman=v}},St,Tr,Zv,segmenti,predlozi,slusaj,poza:()=>poza}
 start()
