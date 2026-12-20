@@ -1,0 +1,100 @@
+// Kostur: iz poze (kukovi, kralježnica, mete šaka i stopala) računa matrice svih kostiju.
+'use strict'
+const D2=Math.PI/180
+const POZA={hp:[0,.972,0],hr:[0,0,0],sp:[0,0,0],nk:[0,0,0],
+  hL:[.30,.80,.06],hR:[-.30,.80,.06],fL:[.05,-1,.12],fR:[-.05,-1,.12],nL:[-1,0,0],nR:[1,0,0],eL:[.35,0,-1],eR:[-.35,0,-1],cL:[.28],cR:[.28],lL:[0,0],lR:[0,0],
+  sL:[.115,0,.13],sR:[-.115,0,.13],rL:[0,9,0],rR:[0,-9,0],kL:[.16,0,1],kR:[-.16,0,1],tL:[1],tR:[1],
+  // slobodne ruke: smjer nadlaktice i podlaktice u prostoru prsa, m=1 uključuje
+  uL:[.22,-.97,.06],uR:[-.22,-.97,.06],wL:[.10,-.93,.34],wR:[-.10,-.93,.34],mL:[0],mR:[0]}
+const MEKE=Object.keys(POZA)
+function zrcali(k){const o={};for(const n in k){const v=k[n];if(n=='t'){o.t=v;continue}
+  if(n=='hp')o.hp=[-v[0],v[1],v[2]];else if(n=='hr'||n=='sp'||n=='nk')o[n]=[v[0],-v[1],-v[2]]
+  else{const m=n[0]+(n[1]=='L'?'R':'L');o[m]=/^[hfneskuw]/.test(n)?[-v[0],v[1],v[2]]:n[0]=='r'?[v[0],-v[1],-v[2]]:v.slice()}}return o}
+// Kretanje: kroz ključne poze ide periodična putanja s najmanjim trzajem (Flash i Hogan 1985), pa su i ubrzanja glatka.
+// Kanali kasne jedan za drugim kao u tijela (trup, glava, nadlaktica, podlaktica, prsti).
+const UZ=200
+const MEK={hp:.050,hr:.060,sp:.075,nk:.095,h:.040,f:.055,n:.055,e:.060,u:.060,w:.062,m:.050,s:.030,r:.034,k:.060,t:.032,c:.070,l:.065}
+const KASNI={sp:.030,nk:.075,u:.018,w:.060,c:.080,l:.025}
+const vrstaK=n=>/^(hp|hr|sp|nk)$/.test(n)?n:n[0]
+// rješava (tau^6 * D3'D3 + tezine) x = b za periodični niz; vraća funkciju rješavanja
+function glatko(W,tau,dur){const n=UZ,dt=dur/n,c=Math.pow(tau/dt,6),A=Array.from({length:n},()=>new Float64Array(n)),d=[-1,3,-3,1]
+  for(let i=0;i<n;i++){A[i][i]+=W[i];for(let a=0;a<4;a++)for(let b=0;b<4;b++)A[(i+a)%n][(i+b)%n]+=c*d[a]*d[b]}
+  for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=A[i][j];for(let k=0;k<j;k++)s-=A[i][k]*A[j][k];A[i][j]=i==j?Math.sqrt(Math.max(s,1e-12)):s/A[j][j]}
+  return b=>{const y=new Float64Array(n);for(let i=0;i<n;i++){let s=b[i];for(let k=0;k<i;k++)s-=A[i][k]*y[k];y[i]=s/A[i][i]}for(let i=n-1;i>=0;i--){let s=y[i];for(let k=i+1;k<n;k++)s-=A[k][i]*y[k];y[i]=s/A[i][i]}return y}}
+function krivulja(keys,dur,o={}){
+  let prev={};for(const n of MEKE)prev[n]=POZA[n];const K=keys.map(k=>{const r={};for(const n of MEKE)r[n]=k[n]||prev[n];prev=r;return{t:k.t*dur,r}})
+  const n=K.length,T={},dt=dur/UZ,mem={},razmak=K.map((k,i)=>{const a=K[(i+n-1)%n].t-(i?0:dur),b=K[(i+1)%n].t+(i==n-1?dur:0);return Math.min(.30,(b-a)/2)/dt})
+  const snim=new Set((o.snimke||[]).flatMap(z=>z.kanali))
+  for(const m of MEKE){const L=POZA[m].length,A=T[m]=Array.from({length:UZ},()=>new Float64Array(L));if(snim.has(m))continue
+    // oslonac: dok stopalo ili dlan stoji na podu, položaj je čvrst
+    const cvrst=/^[shrfntk][LR]$/.test(m),st=K.map((k,i)=>cvrst&&K[(i+1)%n].r[m].every((x,j)=>Math.abs(x-k.r[m][j])<1e-6)),W=new Float64Array(UZ),ud=[]
+    const dodaj=(t,w,f)=>{const x=((t/dt)%UZ+UZ)%UZ,i=Math.floor(x),a=x-i;ud.push([i,(1-a)*w,f],[(i+1)%UZ,a*w,f]);W[i]+=(1-a)*w;W[(i+1)%UZ]+=a*w}
+    K.forEach((k,i)=>{dodaj(k.t,razmak[i],j=>k.r[m][j]);if(st[i]){const e=K[(i+1)%n].t+(i==n-1?dur:0);for(let t=k.t;t<=e;t+=dt)dodaj(t,25,j=>k.r[m][j])}})
+    const tau=(MEK[vrstaK(m)]||.05)*(o.mek||1),kl=tau+[...st].join(''),rj=mem[kl]??=glatko(W,tau,dur)
+    for(let j=0;j<L;j++){const b=new Float64Array(UZ);for(const[i,w,f]of ud)b[i]+=w*f(j);const y=rj(b);for(let q=0;q<UZ;q++)A[q][j]=y[q]}
+    if(m[0]=='s'&&o.pod0!==false){const mn=Math.min(...K.map(k=>k.r[m][1]));for(let q=0;q<UZ;q++)A[q][1]=Math.max(mn,A[q][1])}}
+  // kanali sa snimke stvarnog čovjeka
+  for(const z of o.snimke||[]){const S=SNIMKE[z.ime];for(const m of z.kanali)if(S[m])for(let q=0;q<UZ;q++){const x=((q/UZ*(z.ciklusa||1)+(z.faza||0))%1+1)%1*S.n,i=Math.floor(x),f=x-i,g=k=>S[m][(i+k+S.n)%S.n];for(let j=0;j<T[m][q].length;j++){const a=g(-1)[j],b=g(0)[j],c=g(1)[j],d=g(2)[j];T[m][q][j]=(b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a))))*(z.jako?.[m]??1)+(z.pomak?.[m]?.[j]||0)}}}
+  // zaglađivanje i kašnjenje
+  for(const m of MEKE){const v=vrstaK(m),sg=(snim.has(m)?.016:.010)/dur*UZ,lg=(snim.has(m)?0:(KASNI[v]||0)*(o.kasni??1))/dur*UZ,R=Math.max(1,Math.ceil(sg*3)),w=[];let ws=0;for(let k=-R;k<=R;k++){const x=Math.exp(-k*k/(2*sg*sg));w.push(x);ws+=x}
+    const A=T[m],L=A[0].length,B=Array.from({length:UZ},()=>new Float64Array(L));for(let q=0;q<UZ;q++)for(let k=-R;k<=R;k++){const p=q+k-lg,i=Math.floor(p),f=p-i,a=A[((i%UZ)+UZ)%UZ],b=A[(((i+1)%UZ)+UZ)%UZ];for(let j=0;j<L;j++)B[q][j]+=(a[j]*(1-f)+b[j]*f)*w[k+R]/ws}T[m]=B}
+  return t=>{const x=((t/dur)%1+1)%1*UZ,i=Math.floor(x),f=x-i,r={};for(const m in T){const A=T[m],a=A[(i+UZ-1)%UZ],b=A[i],c=A[(i+1)%UZ],d=A[(i+2)%UZ],o=[];for(let j=0;j<b.length;j++)o.push(b[j]+.5*f*(c[j]-a[j]+f*(2*a[j]-5*b[j]+4*c[j]-d[j]+f*(3*(b[j]-c[j])+d[j]-a[j]))));r[m]=o}return r}}
+// živost: disanje, sitno njihanje i razlike od ponavljanja do ponavljanja
+const _h=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return(s-Math.floor(s))*2-1}
+const sum1=(t,k)=>{const i=Math.floor(t),f=t-i,u=f*f*f*(f*(f*6-15)+10);return _h(i+k*57)*(1-u)+_h(i+1+k*57)*u}
+function zivo(q,t){const d=q.dur,j=q.zivost??1,tt=t+d*.016*j*sum1(t/d*.8,1),P=q.f(tt),dah=Math.sin(t*2*Math.PI/(q.dah||Math.max(1.6,d>1.5?d:2.4))+1)
+  P.hp[0]+=.0045*j*sum1(t*.9,2);P.hp[1]+=.0030*j*sum1(t*1.1,3);P.hp[2]+=.0045*j*sum1(t*.8,4);P.hr[1]+=.9*j*sum1(t*.7,5);P.hr[2]+=.6*j*sum1(t*.75,6)
+  P.sp[0]+=.8*j*sum1(t*.8,7)-.9*dah;P.sp[1]+=1.0*j*sum1(t*.6,8);P.nk[0]+=1.6*j*sum1(t*.7,9)+.5*dah;P.nk[1]+=2.4*j*sum1(t*.45,10);P.nk[2]+=1.0*j*sum1(t*.5,11)
+  P.lL[0]+=.9*dah;P.lR[0]+=.9*dah
+  for(const[s,k]of[['L',12],['R',16]]){const m=P['m'+s][0];for(let c=0;c<3;c++){P['u'+s][c]+=.018*j*m*sum1(t*.9,k+c);P['w'+s][c]+=.030*j*m*sum1(t*1.1,k+c+20)}P['c'+s][0]+=.05*j*sum1(t*.8,k+40)}
+  return P}
+
+function Kostur(T){const{bones:B,J,id}=T,n=B.length,R=Array(n),X=Array(n),mats=new Float32Array(n*12),{add,sub,norm,dot,cross,mix,mul,len}=V3
+  const koza=T.parts[0],sd={}
+  for(const s of'LR'){const S=J['uaA'+s],E=J['faA'+s],W=J['hand'+s],u=norm(sub(E,S)),f=norm(sub(W,E)),bd=norm(sub(f,mul(u,dot(f,u))))
+    const f0=norm(sub(J['f31'+s],W)),c=cross(sub(J['f21'+s],W),sub(J['f51'+s],W));let pn=norm(c);const bn=sub(J['f33'+s],J['f31'+s]);if(dot(bn,pn)<0)pn=mul(pn,-1)
+    pn=norm(sub(pn,mul(f0,dot(pn,f0))));let dep=0;const hi=id['hand'+s];for(let i=0;i<koza.P.length/3;i++)if(koza.BI[i*4]==hi&&koza.BW[i*4]>200){const v=dot(sub([koza.P[i*3],koza.P[i*3+1],koza.P[i*3+2]],W),pn);if(v>dep)dep=v}
+    const H=J['thA'+s],K=J['shin'+s],A=J['foot'+s],ball=[J['toe'+s][0],T.potplat,J['toe'+s][2]]
+    sd[s]={S,E,W,e0:mul(bd,-1),la:len(sub(E,S)),lb:len(sub(W,E)),f0,pn,dep,hq:Q.inv(Q.frame(f0,pn)),H,K,A,ball,l1:len(sub(K,H)),l2:len(sub(A,K)),uq:Q.inv(Q.frame(u,mul(bd,-1))),fq:Q.inv(Q.frame(f,mul(bd,-1))),
+      tq:Q.inv(Q.frame(sub(K,H),[0,0,1])),sq:Q.inv(Q.frame(sub(A,K),[0,0,1])),u,f}}
+  const set=(b,q,x)=>{const i=id[b];R[i]=q;X[i]=x},child=(b,q)=>{const i=id[b],p=B[i].p;X[i]=add(X[p],Q.rot(R[p],sub(B[i].h,B[p].h)));R[i]=q}
+  const loc=(b,lq)=>child(b,Q.mul(R[B[id[b]].p],lq)),E=v=>Q.euler(v[0]*D2,v[1]*D2,v[2]*D2)
+  const ik=(S,T,a,b,pole)=>{let d=sub(T,S),L=len(d);const mx=(a+b)*.9992,over=Math.max(0,L-mx),mk=.035*(a+b),da=mx-mk;if(L>da)L=da+mk*(1-Math.exp(-(L-da)/mk));L=Math.max(Math.abs(a-b)+.01,L);d=norm(d);let p=norm(sub(pole,mul(d,dot(pole,d))));const x=(a*a-b*b+L*L)/(2*L),y=Math.sqrt(Math.max(0,a*a-x*x));return{m:add(add(S,d,x),p,y),e:add(S,d,L),p,over}}
+  const twist=(q,ax)=>{const p=dot([q[0],q[1],q[2]],ax),l=Math.hypot(p,q[3])||1;return[ax[0]*p/l,ax[1]*p/l,ax[2]*p/l,q[3]/l]}
+  function rijesi(P,o={}){const info={over:0}
+    const gy=Q.axis([0,1,0],(o.yaw||0)*D2),gp=o.pos||[0,0,0]
+    set('pelvis',E(P.hr),P.hp)
+    const s3=E(P.sp.map(x=>x/3));loc('spA',s3);loc('spB',s3);loc('chest',s3)
+    loc('neck',E(P.nk.map(x=>x*.5)));loc('head',E(P.nk.map(x=>x*.5)))
+    const ch=id.chest
+    for(const s of'LR'){const c=sd[s],k=s=='L'?1:-1,cs=o.saka&&o.saka[s]=='tijelo'
+      let hp=P['h'+s],hf=norm(P['f'+s]),hn=P['n'+s],el=P['e'+s]
+      if(cs){hp=add(X[ch],Q.rot(R[ch],sub(hp,J.chest)));hf=Q.rot(R[ch],hf);hn=Q.rot(R[ch],hn);el=Q.rot(R[ch],el)}
+      if(o.pod&&o.pod[s])hp=add(hp,norm(hn),-c.dep)
+      const mf=Math.max(0,Math.min(1,P['m'+s][0])),uF=Q.rot(R[ch],norm(P['u'+s])),wF=Q.rot(R[ch],norm(P['w'+s]))
+      // ključna kost prati ruku
+      const i=id['clav'+s],S1=add(X[ch],Q.rot(R[ch],sub(c.S,J.chest))),dl=norm(mix(Q.rot(Q.inv(R[ch]),norm(sub(hp,S1))),norm(P['u'+s]),mf)),el0=Math.acos(Math.max(-1,Math.min(1,-dl[1])))/D2,e1_=Math.max(0,Math.min(1,(el0-70)/105)),up=34*e1_*e1_*(3-2*e1_),fw=(dl[2]*13+dl[0]*k*-6)*(1-.7*e1_)
+      loc('clav'+s,Q.mul(Q.axis([0,1,0],-k*(fw+P['l'+s][1])*D2),Q.axis([0,0,1],k*(up+P['l'+s][0])*D2)))
+      child('uaA'+s,Q.id());const S=X[id['uaA'+s]]=add(X[id['uaA'+s]],Q.rot(R[ch],[-k*.026*e1_,.010*e1_,0]));if(mf>0){const m1=add(S,uF,c.la),e1=add(m1,wF,c.lb),d1=norm(sub(e1,S)),q1=sub(sub(m1,S),mul(d1,dot(sub(m1,S),d1))),sv=len(q1),pl=norm(add(mul(norm(q1),Math.min(1,sv*14)),norm(el),Math.max(0,1-sv*14)+.02));hp=mix(hp,e1,mf);el=norm(mix(norm(el),pl,mf))
+        const sk=norm(add(wF,uF,.10)),hn0=norm(sub(hn,mul(sk,dot(hn,sk))));hf=norm(mix(hf,sk,mf));hn=norm(sub(hn,mul(hf,dot(hn,hf))))}
+      const r=ik(S,hp,c.la,c.lb,el);info.over=Math.max(info.over,r.over)
+      const qu=Q.mul(Q.frame(sub(r.m,S),r.p),c.uq),sw=Q.mul(Q.fromTo(Q.rot(R[i],c.u),sub(r.m,S)),R[i]);R[id['uaA'+s]]=Q.slerp(sw,qu,.45);R[id['lop'+s]]=Q.slerp(R[i],R[id['uaA'+s]],.5);X[id['lop'+s]]=S;child('uaB'+s,qu);X[id['uaB'+s]]=add(S,Q.rot(qu,sub(J['uaB'+s],c.S)))
+      const qf=Q.mul(Q.frame(sub(r.e,r.m),r.p),c.fq);R[id['faA'+s]]=qf;X[id['faA'+s]]=r.m
+      const qh=Q.mul(Q.frame(hf,hn),c.hq),tw=twist(Q.mul(Q.inv(qf),qh),c.f);const tt=tw[3]<0?tw.map(x=>-x):tw
+      R[id['faA'+s]]=Q.mul(qf,Q.slerp(Q.id(),tt,.22));child('faB'+s,Q.mul(qf,Q.slerp(Q.id(),tt,.68)));X[id['faB'+s]]=add(r.m,Q.rot(qf,sub(J['faB'+s],c.E)))
+      R[id['hand'+s]]=qh;X[id['hand'+s]]=r.e
+      const cu=P['c'+s][0],ax=norm(cross(c.f0,c.pn))
+      for(let f=1;f<6;f++)for(let q=1;q<4;q++){if(f==1){const tx=norm(cross(norm(sub(J['f13'+s],J['f11'+s])),add(c.pn,norm(sub(J['f51'+s],J['f21'+s])),.8)));loc(`f1${q}${s}`,Q.axis(tx,cu*[.5,.55,.7][q-1]))}
+        else loc(`f${f}${q}${s}`,Q.axis(ax,(cu<0?cu*[.35,.1,0][q-1]:cu*[1.15,1.45,.95][q-1])+(cu>0&&cu<.6?(f-2)*.06*cu:0)))}
+      // noga
+      loc('thA'+s,Q.id());const Hh=X[id['thA'+s]],fr=P['r'+s],yq=Q.axis([0,1,0],fr[1]*D2),fq=Q.mul(yq,Q.mul(Q.axis([1,0,0],fr[0]*D2),Q.axis([0,0,1],fr[2]*D2))),an=add(P['s'+s],Q.rot(fq,sub(c.A,c.ball)))
+      const g=ik(Hh,an,c.l1,c.l2,P['k'+s]);info.over=Math.max(info.over,g.over)
+      const qt=Q.mul(Q.frame(sub(g.m,Hh),g.p),c.tq),pq=R[0],sw2=Q.mul(Q.fromTo(Q.rot(pq,sub(c.K,c.H)),sub(g.m,Hh)),pq)
+      R[id['thA'+s]]=Q.slerp(sw2,qt,.5);R[id['thB'+s]]=qt;X[id['thB'+s]]=add(Hh,Q.rot(qt,sub(J['thB'+s],c.H)))
+      R[id['shin'+s]]=Q.mul(Q.frame(sub(g.e,g.m),g.p),c.sq);X[id['shin'+s]]=g.m;R[id['foot'+s]]=fq;X[id['foot'+s]]=g.e
+      child('toe'+s,Q.slerp(fq,yq,P['t'+s][0]))}
+    for(let i=0;i<n;i++){const q=Q.mul(gy,R[i]),x=add(Q.rot(gy,X[i]),gp),h=B[i].h,a=Q.rot(q,[1,0,0]),b=Q.rot(q,[0,1,0]),c=Q.rot(q,[0,0,1]);X[i]=x;R[i]=q
+      const t=[x[0]-(a[0]*h[0]+b[0]*h[1]+c[0]*h[2]),x[1]-(a[1]*h[0]+b[1]*h[1]+c[1]*h[2]),x[2]-(a[2]*h[0]+b[2]*h[1]+c[2]*h[2])]
+      for(let r=0;r<3;r++){mats[i*12+r*4]=a[r];mats[i*12+r*4+1]=b[r];mats[i*12+r*4+2]=c[r];mats[i*12+r*4+3]=t[r]}}
+    info.X=X;info.R=R;return info}
+  return{rijesi,mats,n,sd,id}}
