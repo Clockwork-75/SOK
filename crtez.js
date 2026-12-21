@@ -57,7 +57,7 @@ void main(){int m=int(vc.x*255.+.5);vec3 n=normalize(wn),v=normalize(eye-wp);if(
 const VQ=`#version 300 es
 out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,0,1);}`
 const FC=`#version 300 es
-precision highp float;in vec2 uv;out vec4 o;uniform sampler2D A,B;uniform vec2 rs;uniform float dpr,sd,fade,prov,mpx;uniform vec3 papir,tinta,lik,crv,zel;uniform vec4 okvir;${GLSL_N}
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D A,B;uniform vec2 rs;uniform float dpr,sd,fade,prov,mpx,crt;uniform vec3 papir,tinta,lik,crv,zel;uniform vec4 okvir;${GLSL_N}
 float ed(vec2 u,float r,out float sil){vec2 t=r/rs;vec4 c=texture(B,u);float e=0.,cov=0.;
  for(int i=0;i<8;i++){float a=float(i)*.3927+.1;vec2 q=vec2(cos(a),sin(a))*t;vec4 x=texture(B,u+q),y=texture(B,u-q);
   float zm=min(min(x.z,y.z),c.z);float dz=abs(x.z+y.z-2.*c.z)/max(zm,.1);float dn=length(x.xy-y.xy);
@@ -71,6 +71,7 @@ float udub(vec2 u,vec4 b){float R=clamp(.075/mpx,3.,90.),o=0.,a=hs(gl_FragCoord.
 void main(){vec2 px=uv*rs/dpr;vec2 wob=vec2(vn(px*.035+sd),vn(px*.035+sd+37.))-.5;vec4 a0=texture(A,uv);vec2 u=uv+wob*mix(1.8,.5,a0.z)*dpr/rs;
  vec4 a=texture(A,u);float s1,s2;float tk=.7+.75*vn(px*.018+5.);float e=ed(u,.55*dpr,s1),e2=ed(u,.8*dpr*tk,s2);s2=smoothstep(.15,.85,s2);
  float gr=vn(px*1.15)*.5+vn(px*2.7)*.5,st=potez(px,.95),st2=potez(px+50.,-.5);
+ float cn=clamp(st*.55+vn(px*.013+3.)*.55,0.,1.),lin=crt>.999?1.:smoothstep(cn*.50,cn*.50+.10,crt),sje=crt>.999?1.:smoothstep(.30+cn*.52,.42+cn*.52,crt),jf=max(clamp(a.z,0.,1.),s2);a.x=mix(1.,a.x,mix(1.,sje,clamp(a.z,0.,1.)));a.y*=sje;e*=mix(1.,lin,jf);s2*=lin;
  vec2 q=(uv-okvir.xy)/okvir.zw;float vg=length(q);float n=vn(px*.012)*.35+vn(px*.05)*.12;float V=1.-smoothstep(.62,1.0,vg+n-.2);
  float fig=clamp(a.z,0.,1.),f=mix(V*fade,1.,max(fig,s2));
  float uo=V*fade+a.z>.02?udub(uv,texture(B,uv)):0.;a.x*=1.-uo*mix(.45,.62,fig);float d=1.-a.x; // gustoća grafita: potezi i zrno papira najjači u srednjim tonovima
@@ -78,7 +79,7 @@ void main(){vec2 px=uv*rs/dpr;vec2 wob=vec2(vn(px*.035+sd),vn(px*.035+sd+37.))-.
  float E=mix(e*.80*(.8+.3*gr),max(e*.30,s2*.62*(.55+.6*vn(px*.03))),max(fig,s2));ink=max(ink,E*f);
  vec3 P=mix(papir,lik,fig);P*=1.-.04*(gr-.5);vec3 c=mix(P,tinta,ink*.97);
  vec3 bo=mix(zel,crv,step(.5,a.w));float h=a.y*(.86+.28*st);c=mix(c,mix(bo,bo*.35,clamp(ink*.85,0.,1.)),clamp(h,0.,1.)*.86);
- float al=prov>.5?clamp(max(fig,s2*E),0.,1.):1.;o=vec4(c*al,al);}`
+ float al=prov>.5?clamp(max(fig*smoothstep(0.,.5,crt),s2*E),0.,1.):1.;o=vec4(c*al,al);}`
 
 function Mat4(){}
 const M4={mul:(a,b)=>{const r=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];r[i*4+j]=s}return r},
@@ -119,7 +120,7 @@ function Crtac(canvas,T){
     gl.useProgram(pg.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,SM);gl.uniform1i(pg.u.SM,0);TX.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(pg.u[['TR','TK','TS','TO'][i]],i+1)});if(TM){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,TM)}gl.uniform1i(pg.u.TM,7);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(pg.u.okoC,oc);gl.uniform3fv(pg.u.L,L);gl.uniform1f(pg.u.karta,s.karta?1:0)
     gl.uniform1f(pg.u.pxw,2*V3.len(V3.sub(c.oko,c.cilj))*Math.tan(c.fov*D2/2)/s.h*s.dpr);draw(pg,false)
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,s.w,s.h);gl.disable(gl.DEPTH_TEST);gl.useProgram(pc.p);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ta);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tb)
-    gl.uniform1i(pc.u.A,0);gl.uniform1i(pc.u.B,1);gl.uniform2f(pc.u.rs,s.w,s.h);gl.uniform1f(pc.u.dpr,s.dpr);gl.uniform1f(pc.u.sd,s.sjeme||0);gl.uniform1f(pc.u.mpx,2*V3.len(V3.sub(c.oko,c.cilj))*Math.tan(c.fov*D2/2)/s.h*s.dpr);gl.uniform1f(pc.u.fade,s.fade??1);gl.uniform1f(pc.u.prov,s.prozirno?1:0)
+    gl.uniform1i(pc.u.A,0);gl.uniform1i(pc.u.B,1);gl.uniform2f(pc.u.rs,s.w,s.h);gl.uniform1f(pc.u.dpr,s.dpr);gl.uniform1f(pc.u.sd,s.sjeme||0);gl.uniform1f(pc.u.mpx,2*V3.len(V3.sub(c.oko,c.cilj))*Math.tan(c.fov*D2/2)/s.h*s.dpr);gl.uniform1f(pc.u.fade,s.fade??1);gl.uniform1f(pc.u.prov,s.prozirno?1:0);gl.uniform1f(pc.u.crt,s.crt??1)
     const b=s.boje;gl.uniform3fv(pc.u.papir,hex(b.papir));gl.uniform3fv(pc.u.tinta,hex(b.tinta));gl.uniform3fv(pc.u.lik,hex(b.lik));gl.uniform3fv(pc.u.crv,hex(b.crv));gl.uniform3fv(pc.u.zel,hex(b.zel||'#1f9d4d'));gl.uniform4fv(pc.u.okvir,s.okvir||[.5,.5,.75,.75])
     gl.drawArrays(gl.TRIANGLES,0,3)}
   return{crtaj,misici,canvas,gl}}

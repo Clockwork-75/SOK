@@ -108,6 +108,41 @@ ol,ul{padding-left:1.25em;display:grid;gap:6px}li::marker{font-weight:700;color:
 #gotovo>div{width:min(820px,100%);display:grid;gap:22px}
 #poruka{position:fixed;left:50%;bottom:calc(96px + var(--dolje));transform:translate(-50%,20px);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20;font-weight:500}#poruka.da{opacity:1;transform:translate(-50%,0)}
 
+/* okretanje lika */
+.okno.vrti{pointer-events:auto;touch-action:none;cursor:grab}#trening .t-okno{touch-action:none;cursor:grab}
+.alat3d{z-index:2;align-self:end;justify-self:stretch;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 14px 10px;pointer-events:none}.alat3d>*{pointer-events:auto}
+.alat3d button{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;background:var(--ploha);font-size:15px;font-weight:600;display:grid;place-items:center}.alat3d button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.alat3d svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.alat3d .savjet{flex:1;font-size:14px;line-height:1.25;color:var(--siva);pointer-events:none}
+
+/* upis serije u odmoru */
+#meta{font-size:18px;line-height:1.3}#meta:empty{display:none}
+#upis{display:grid;gap:9px;padding:13px;border-radius:16px;background:color-mix(in srgb,currentColor 13%,transparent);max-width:470px}#upis[hidden]{display:none}
+#upis p{font-size:16px;line-height:1.25;font-weight:500}.u-red{display:flex;gap:8px}.u-red>.korak{flex:1;background:color-mix(in srgb,currentColor 14%,transparent)}
+#upis .korak span,#upis .korak span b{color:inherit}#upis .korak button:active{background:rgb(255 255 255/.25)}
+.u-rez{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.u-rez button{min-height:48px;border-radius:11px;font:800 23px/1 var(--usko);background:color-mix(in srgb,currentColor 14%,transparent)}
+.u-rez button[aria-pressed=true]{background:#fff;color:var(--tinta)}
+#trening.pita #uputa{display:none}
+
+/* napredak */
+.ritam{display:flex;align-items:center;gap:14px}.ritam .dani{display:flex;gap:5px}.ritam i{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font:600 13px/1 var(--tekst);background:var(--ploha);color:var(--siva)}
+.ritam i.da{background:var(--tinta);color:#fff}.ritam i.dns{box-shadow:0 0 0 2px var(--papir),0 0 0 4px var(--crvena)}.ritam p{display:grid;line-height:1.15;font-size:14px}.ritam p span{color:var(--siva)}
+.ritam.velik{flex-wrap:wrap}.ritam.velik i{width:38px;height:38px;border-radius:11px;font-size:15px}.ritam.velik p{font-size:16px}.ritam.velik p b{font:800 28px/1 var(--usko)}
+.kako .cip{flex:1;padding:0 10px}
+.red-cilj{align-items:center;justify-content:space-between}.red-cilj .korak{width:170px}
+.kal{display:flex;gap:4px}.kal>div{flex:1;display:grid;gap:4px;max-width:34px}.kal i{aspect-ratio:1;border-radius:5px;background:var(--ploha)}.kal i.bud{background:none;box-shadow:inset 0 0 0 1px var(--ploha)}.kal .k1{background:#b9b7b0}.kal .k2{background:#74747a}.kal .k3{background:var(--tinta)}
+.stupci{display:flex;gap:6px;height:190px;align-items:stretch}.stupci>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.stupci i{width:100%;max-width:34px;border-radius:4px 4px 0 0;background:var(--tinta);flex:none}.stupci i.sad{background:var(--crvena)}.stupci b{font:700 15px/1.3 var(--usko);font-variant-numeric:tabular-nums}
+.stupci small{flex:none;height:22px;font-size:12px;line-height:22px;color:var(--siva);white-space:nowrap;border-top:1px solid var(--crta);width:calc(100% + 6px);text-align:center;overflow:visible}
+.iskra{width:clamp(48px,14vw,84px);height:30px;flex:none;overflow:visible}.iskra path,.graf path{fill:none;stroke:var(--tinta);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.iskra circle{fill:var(--crvena)}
+.graf svg{width:100%;height:auto;display:block;overflow:visible}.graf path.os{stroke:var(--crta);stroke-width:1}.graf circle{fill:var(--tinta);stroke:var(--papir);stroke-width:2}.graf circle:nth-last-of-type(2){fill:var(--crvena)}.graf .meta{fill:transparent;stroke:none;cursor:pointer}
+.krajevi{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--siva);margin-top:4px}.krajevi span{display:grid}.krajevi span:last-child{text-align:right}.krajevi b{color:var(--tinta)}.krajevi .tip{align-self:center;color:var(--tinta);font-weight:600}
+.teze{display:grid;gap:10px;padding:16px;border-radius:16px;background:var(--ploha);grid-template-columns:1fr auto;align-items:center}.teze .niz,.teze .sitno{grid-column:1/-1}.teze .lagan{background:#fff}.teze .mini{background:var(--papir)}
+.tablica summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.tablica[open]{display:grid;gap:7px}.tablica .tj{margin-bottom:7px}
+.napr .detalj{gap:30px}.napr .dvije{gap:30px 44px}.napr .skupina{gap:12px}
+.rekordi{display:grid;gap:12px;padding:20px;border-radius:18px;background:var(--crvena);color:#fff}.rekordi h2{font-size:30px}.rekordi p{display:flex;align-items:center;gap:16px}.rekordi p b{font:800 54px/.85 var(--usko);font-variant-numeric:tabular-nums;white-space:nowrap}.rekordi p span{display:grid;line-height:1.25;font-weight:600}.rekordi small{font-weight:400;font-size:15px}
+#serije{display:grid;gap:22px}#serije:empty{display:none}.ritamp{font-size:18px}
+.serured{display:grid;gap:14px;max-height:48vh;overflow:auto}.serured>div{display:grid;grid-template-columns:28px 1fr;gap:7px;align-items:center}.serured .korak,.serured .u-rez{grid-column:2}.serured .rb{font:800 22px/1 var(--usko)}.serured .korak button{height:44px}.serured .u-rez button{min-height:44px;font-size:19px;background:var(--ploha)}.serured .u-rez button[aria-pressed=true]{background:var(--tinta);color:#fff}
+
 /* iPad i široki zasloni */
 @media (min-width:900px) and (min-height:500px) and (orientation:landscape){
  #nav{left:0;top:0;bottom:0;width:calc(92px + var(--lij));padding-left:var(--lij);flex-direction:column;justify-content:center;gap:16px}
@@ -204,3 +239,13 @@ svg{display:block}.na-ulazu #nav{display:none}.na-ulazu #glavno,.na-ulazu .pogle
 .tko svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.tko span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zaglavlje .tko{margin-left:auto}.ulaz>.tko{position:absolute;z-index:3;top:calc(14px + var(--gore,0px));right:calc(14px + var(--des,0px))}
 #prozor .skupina>.gumb{width:100%}
+/* mjesto alata uz lik i upisa u odmoru */
+@media (min-width:900px) and (min-height:500px) and (orientation:landscape){.vjezba .alat3d{grid-area:1/1/3/2;padding:0 20px calc(22px + var(--dolje)) 20px}}
+@media not all and (min-width:900px) and (min-height:500px) and (orientation:landscape){.vjezba{grid-template-rows:minmax(0,38%) auto 1fr}.vjezba .alat3d{grid-area:2/1;background:var(--papir);padding:4px 18px 2px;justify-content:flex-start;flex-direction:row-reverse;justify-content:flex-end}.vjezba .stupac{grid-area:3/1}}
+@media(min-width:600px) and (orientation:portrait){.vjezba{grid-template-rows:minmax(0,42%) auto 1fr}.vjezba .alat3d{padding-inline:max(36px,calc(50vw - 400px))}.alat3d button{min-height:54px;font-size:18px}.alat3d .savjet{font-size:17px}#meta,#upis p{font-size:20px}#upis{max-width:620px;padding:18px;gap:14px}.u-rez button{min-height:62px;font-size:30px}.ritam i{width:36px;height:36px;font-size:16px}.ritam p{font-size:17px}.ritam.velik i{width:52px;height:52px;font-size:20px}}
+@media(orientation:portrait){#trening.pita #sat{font-size:min(26vw,13vh)}#trening.pita #sto{font-size:30px}#meta{font-size:16px}}
+@media(max-width:899px) and (orientation:landscape),(max-height:499px) and (orientation:landscape){.vjezba{grid-template-rows:1fr auto!important}.vjezba .stupac{grid-area:1/2/3/3}.vjezba .alat3d{grid-area:2/1}.alat3d .savjet{display:none}#trening.pita{grid-template-columns:52% 1fr}#trening.pita #sat{font-size:17vh}#trening.pita #faza{display:none}#trening.pita #sto{font-size:24px}#trening.pita .t-plus{display:none}#meta{font-size:14px}#upis{gap:5px;padding:8px}#upis p{font-size:14px}#upis .korak button,.u-rez button{height:40px;min-height:40px}}
+@media(prefers-reduced-motion:reduce){.pogled{animation-duration:.01s}}
+@media (min-width:900px) and (min-height:500px) and (orientation:landscape){#trening.pita #sat{font-size:min(26vh,20vw)}#trening.pita .t-tekst{gap:10px}}
+@media(min-width:600px) and (orientation:portrait){#trening.pita #sto{font-size:48px}}
+@media(max-width:899px) and (orientation:landscape),(max-height:499px) and (orientation:landscape){.vjezba .alat3d{padding-bottom:9px}#trening.pita .t-dolje .profil{display:none}}

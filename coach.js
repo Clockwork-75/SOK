@@ -56,7 +56,7 @@ function zamijeniJednu(c,pov,plan,id){const Z=c.zamj??={},izv=Object.keys(Z).fin
  Z[izv]={na:n[0].id,van:[...z.van,id]};return{na:n[0].id,izv,daleko:n[1]<NAJMANJE_SLICNO}}
 function slozi(c,pov,duljina){
  const zad=pov[0]||{},kol=c.koljeno,np=napredak(pov),tj=tjedan(pov),samoK=c.fokus.length==1&&c.fokus[0]=='Kondicija',zasto=[],raz=(t,...i)=>zasto.push({t,i})
- const tz=TEZINE[c.tezina]?c.tezina:'srednje',TZ=TEZINE[tz],lag=tz=='lagano',jk=tz=='tesko'||tz=='jako',R=c.razina||2,smije=dopusteno(c,pov)
+ const tz=TEZINE[c.tezina]?c.tezina:'srednje',TZ=TEZINE[tz],lag=tz=='lagano',jk=tz=='tesko'||tz=='jako',R=c.razina||2,sm0=dopusteno(c,pov),sm1=dopusteno({...c,razina:Math.min(4,R+1)},pov),SV=typeof Dnevnik!='undefined'?Dnevnik.svladane(pov,sm1):new Map(),zasl=new Set(SV.values()),smije=v=>sm0(v)||(zasl.has(v.id)&&sm1(v))
  const gr=new Set(c.fokus.flatMap(f=>FOK[f]));if(!gr.size)GRUPE.forEach(g=>gr.add(g))
  const toplo=c.min<=25?300:360,isteg=300,glavno=c.min*60-toplo-isteg-48
  let uS=samoK?.35:c.fokus.includes('Kondicija')?.5:.66;if(lag)uS+=.16;if(c.uS)uS=c.uS;const nagl=new Set(c.nagl||[]);const svjez=tj.zadnji>=48;if(!svjez&&!jk)uS=Math.max(uS,.85)
@@ -64,7 +64,7 @@ function slozi(c,pov,duljina){
  // snaga: biraj vježbe koje najviše dodaju mišićima u fokusu kojima ovaj tjedan još nedostaje serija
  const nedavno=id=>{const i=pov.slice(0,4).findIndex(z=>(z.ids||z.vj||[]).includes(id));return i<0?0:.55-.12*i},bazen=VJEZBE.filter(v=>zaSnagu(v)&&smije(v)),oda=[],dano={}
  const brP=Math.max(1,Math.min(Math.floor(bazen.length/2),glavno*uS<700?1:glavno*uS<1500?2:glavno*uS<2300?3:glavno*uS<3000?4:5))
- while(oda.length<brP*2){let n=null,s0=-9;for(const v of bazen){if(oda.includes(v))continue;let s=0;for(const g in v.mi){const u=udio(v.mi[g]),man=Math.max(.15,1-((tj.m[g]||0)/TJEDNI))/(1+(dano[g]||0)*.8);s+=u*man*(gr.has(g)?1:.12)*(nagl.has(g)?1.6:1)}if(kol=='cuvaj'&&v.koljeno=='Ž')s-=.35;s-=nedavno(v.id)+.22*Math.max(0,R-v.razina-(np.n<0?1:0));if(np.n>=3&&v.razina==R)s+=.2;if(lag&&v.razina>=R&&R>1)s-=.35;if(jk&&v.razina==R)s+=tz=='jako'?.45:.25;if(s>s0){s0=s;n=v}}if(!n)break;oda.push(n);for(const g in n.mi)dano[g]=(dano[g]||0)+udio(n.mi[g])}
+ while(oda.length<brP*2){let n=null,s0=-9;for(const v of bazen){if(oda.includes(v))continue;let s=0;for(const g in v.mi){const u=udio(v.mi[g]),man=Math.max(.15,1-((tj.m[g]||0)/TJEDNI))/(1+(dano[g]||0)*.8);s+=u*man*(gr.has(g)?1:.12)*(nagl.has(g)?1.6:1)}if(kol=='cuvaj'&&v.koljeno=='Ž')s-=.35;s-=(zasl.has(v.id)?0:nedavno(v.id))+.22*Math.max(0,R-v.razina-(np.n<0?1:0));if(SV.has(v.id))s-=.8;if(zasl.has(v.id)&&!lag&&Object.keys(v.mi).some(g=>gr.has(g)&&v.mi[g]>=3))s+=1.4;if(np.n>=3&&v.razina==R)s+=.2;if(lag&&v.razina>=R&&R>1)s-=.35;if(jk&&v.razina==R)s+=tz=='jako'?.45:.25;if(s>s0){s0=s;n=v}}if(!n)break;oda.push(n);for(const g in n.mi)dano[g]=(dano[g]||0)+udio(n.mi[g])}
  // parovi s najmanje zajedničkih mišića, najvažnija vježba prva
  const ost=[...oda],par=[];while(ost.length>1){const a=ost.shift();let b=0;ost.forEach((v,i)=>{if(preklapanje(a,v)<preklapanje(a,ost[b]))b=i});par.push([a,ost.splice(b,1)[0]])}
  const tPar=2*(rad+odm);let ser=par.length?Math.max(2,Math.min(5,Math.round(glavno*uS/(par.length*tPar)))):0
@@ -93,6 +93,7 @@ function slozi(c,pov,duljina){
  if(bl.length&&par.length){raz(`Najprije snaga, dok si svjež. ${broj(bl.filter(b=>b.vrsta=='snaga').length*2,'vježba','vježbe','vježbi')} po ${broj(ser,'serija','serije','serija')}. Najviše rade ${top.join(', ').replace(/, ([^,]*)$/,' i $1')}.`,'acsm','redoslijed')
   raz(`Vježbe idu u parovima s malo zajedničkih mišića. Dok jedan radi, drugi se odmara ${odm*2+rad} s, a trening traje kraće bez gubitka učinka.`,'odmor','par')
   raz('Svaku seriju završi kad osjetiš da bi mogao još jedno do tri ponavljanja. Tada i mala težina gradi mišić.','otkaz','lagano')}
+ for(const[a,b]of SV)if(oda.some(v=>v.id==b))raz(`${VJ[a].ime}: dva puta zaredom bilo je ${Dnevnik.PRAG} ili više ponavljanja s rezervom. Zato danas dolazi teža varijanta, ${VJ[b].ime}.`,'varijante','procjena')
  if(krug>0)raz(lako?`Kondicija je danas blaža: ${broj(krug,'krug','kruga','krugova')}, 30 s rada i 30 s odmora.${svjez?'':' Prošli intenzivni trening bio je prije manje od 48 sati.'}`:`Na kraju ${broj(krug,'krug','kruga','krugova')} po ${String(Math.round(red.length*kr.rad/30)/2).replace('.',',')} min gotovo neprekidnog rada. Duži intervali više dižu kondiciju od kratkih.`,...(lako?['oporavak']:['hiit','spoj']))
  if(kol!='ok')raz(kol=='bez'?'Koljeno te muči, zato nema vježbi koje ga savijaju pod teretom. Ako bol potraje, javi se liječniku.':(bl.some(b=>b.vj.some(i=>VJ[i].koljeno=='C'))?'Skokovi su dopušteni. Doskači meko, koljena prate prste.':'Nema skokova uvis.')+(bl.some(b=>b.vj.some(i=>VJ[i].koljeno=='Ž'))?' U vježbama sa savijanjem koljena idi samo do dubine bez boli.':' Koljeno se danas gotovo ne savija pod teretom.'),'koljeno')
  if(dop)raz(`Za ${c.min} minuta nije dovoljan samo odabrani fokus, jer bi isti mišići dobili previše serija. Zato ${broj(dop,'dodatni par radi','dodatna para rade','dodatnih parova radi')} ostale dijelove tijela.`,'sesija')

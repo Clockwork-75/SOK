@@ -7,6 +7,9 @@ HIIT i calisthenics bez sprava. Nacrtani 3D vježbač izvodi vježbe dok teče o
 **Otvori aplikaciju: https://clockwork-75.github.io/SOK/**
 
 - Coach složi trening prema pravilima iz literature, a uz svako pravilo stoji izvor.
+- U odmoru jednim dodirom upišeš ponavljanja, a sljedeći put dobiješ cilj, rekorde i težu varijantu kad je vježba svladana.
+- Napredak pokazuje tjedni ritam, minute, mišiće zadnjih 7 dana i kretanje svake vježbe.
+- Lik se okreće prstom, usporava i pokazuje mišiće dok se kreće.
 - Vlastite treninge slažeš vježbu po vježbu i spremaš pod svojim imenom.
 - 181 vježba s pokretom, mišićima i uputama, za četiri razine i različitu opremu.
 - Svaku vježbu možeš raditi i samu, pa odabrati sljedeću.
@@ -14,7 +17,7 @@ HIIT i calisthenics bez sprava. Nacrtani 3D vježbač izvodi vježbe dok teče o
 
 Na iPhoneu ili iPadu otvori adresu u Safariju, pa Dijeli i Dodaj na početni zaslon. Nakon prvog otvaranja radi i bez interneta. Puls u Safariju nije moguć jer Safari stranicama ne dopušta Bluetooth, ali radi u pregledniku Bluefy te u Chromeu na Macu, Windowsima i Androidu.
 
-Aplikacija nema poslužitelj, račune ni praćenje. Treninzi i puls ostaju u tvom pregledniku.
+Aplikacija nema oglase ni praćenje. Treninzi se čuvaju na uređaju i u tvom računu na privatnom poslužitelju, da budu isti na svim uređajima.
 
 Ovo nije liječnički savjet.
 
@@ -31,3 +34,7 @@ Ovo nije liječnički savjet.
 ## Računi
 
 Svatko tko otvori aplikaciju napravi svoj račun (ime i lozinka, bez odobrenja). Program, povijest i postavke vezani su uz račun i sinkroniziraju se između uređaja preko privatnog poslužitelja; na zajedničkom uređaju bira se tko trenira. Aplikacija radi i bez interneta, a promjene šalje kad se veza vrati. Lozinke se na poslužitelju čuvaju samo kao scrypt sažetak.
+
+## Dnevnik
+
+`dnevnik.js` drži upise serija (`z.log` u povijesti treninga), računa cilj, rekorde, ritam i ljestvice težih varijanti. Izvori su navedeni uz pravila; pragovi označeni kao procjena nemaju izravan dokaz.

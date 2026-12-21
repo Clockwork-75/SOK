@@ -25,7 +25,9 @@ async function zovi(put,tijelo,token){
   const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(d.greska||'Poslužitelj ne odgovara.'),{kod:r.status});return d}
 
 // povijest: zadrži sve lokalne treninge i dodaj one s drugog uređaja nastale nakon zadnje sinkronizacije
-function spojiPovijest(lok,srv,od){const ima=new Set(lok.map(x=>x.ts)),L=[...lok,...(srv||[]).filter(x=>x&&x.ts>od&&!ima.has(x.ts))];return L.sort((a,b)=>b.ts-a.ts).slice(0,60)}
+// spajanje povijesti s dva uređaja: nijedan trening se ne gubi; kod istog treninga vrijedi kasniji ispravak (iz), a obrisani se ne vraćaju
+function spojiPovijest(lok,srv,obr=[]){const m=new Map();for(const x of[...(srv||[]),...lok]){if(!x||!x.ts||obr.includes(x.ts))continue;const y=m.get(x.ts);if(!y||(x.iz||0)>=(y.iz||0))m.set(x.ts,x)}return[...m.values()].sort((a,b)=>b.ts-a.ts).slice(0,500)}
+function obrisan(ts){z(kljuc('obrisano'),[ts,...j(kljuc('obrisano'),[])].slice(0,200))}
 
 async function sinkroniziraj(){
   const r=ja();if(!r||stanje.posao)return false
@@ -37,7 +39,7 @@ async function sinkroniziraj(){
     for(const[k,s]of Object.entries(d.kljucevi||{})){if(!KLJUCEVI.includes(k))continue
       const l=m.k[k]||{t:0,p:1,s:0};if(s.t==l.s&&l.p)continue
       if(!l.p&&s.t!=l.s){                                  // promijenjeno i ovdje i drugdje
-        if(k=='povijest'){const sp=spojiPovijest(j(kljuc(k),[]),s.v,m.sink);z(kljuc(k),sp);m.k[k]={t:Date.now(),p:0,s:s.t};promijenjeno=true;continue}
+        if(k=='povijest'){const sp=spojiPovijest(j(kljuc(k),[]),s.v,j(kljuc('obrisano'),[]));z(kljuc(k),sp);m.k[k]={t:Date.now(),p:0,s:s.t};promijenjeno=true;continue}
         if(s.t>=l.t){z(kljuc(k),s.v);m.k[k]={t:s.t,p:1,s:s.t};promijenjeno=true}else m.k[k]={...l,s:s.t};continue}
       if(l.p&&s.t>l.t){z(kljuc(k),s.v);m.k[k]={t:s.t,p:1,s:s.t};promijenjeno=true}else m.k[k]={...l,s:s.t}}
     const pr={};for(const k of KLJUCEVI){const l=m.k[k];if(l&&!l.p){const v=LS.getItem(kljuc(k));pr[k]={v:v==null?null:JSON.parse(v),t:l.t};gotovo[k]=l.t}}
@@ -103,5 +105,5 @@ addEventListener('online',()=>sinkroniziraj())
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sinkroniziraj()})
 setInterval(()=>{if(!document.hidden)sinkroniziraj()},300000)
 
-return{kljuc,promjena,sinkroniziraj,pripremi,odjava,lozinka,neposlano,stanje,ime:()=>ja()?.ime||'',drugi:()=>racuni.filter(r=>r.id!=aktivan).length,promijeni:()=>{nacin='prijava';zaslon()}}
+return{kljuc,promjena,obrisan,sinkroniziraj,pripremi,odjava,lozinka,neposlano,stanje,ime:()=>ja()?.ime||'',drugi:()=>racuni.filter(r=>r.id!=aktivan).length,promijeni:()=>{nacin='prijava';zaslon()}}
 })()
