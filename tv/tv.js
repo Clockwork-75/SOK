@@ -20,6 +20,6 @@ function petlja(){requestAnimationFrame(petlja);if(!st||st.kraj)return;var o=st.
 function ucitaj(L,f){if(!L.length)return f();var s=document.createElement('script');s.src='../'+L[0]+'.js';s.onload=function(){ucitaj(L.slice(1),f)};s.onerror=function(){f(1)};document.head.appendChild(s)}
 function probajLik(){if(/[?&]slika/.test(location.search))return;try{if(!document.createElement('canvas').getContext('webgl2'))return}catch(e){return}
   if(!Array.prototype.at){Array.prototype.at=String.prototype.at=function(i){return this[i<0?this.length+i:i]}}
-  ucitaj(['teksture','model','telo','kostur','crtez','misici','pokreti','okviri','pokreti2','prostor','vjezbe','vjezbe2','tv/lik'],function(){if(typeof napraviLik==='function')napraviLik($('crtez'),function(l){lik=l;$('slika').hidden=true;if(st&&!st.kraj)primi(Object.assign({},st,{o:st.o-(performance.now()-kad)/1000}))},function(){lik=null;$('crtez').style.display='none';if(st&&!st.kraj)primi(st)})})}
+  ucitaj(['teksture','model','telo','kostur','crtez','misici','pokreti','okviri','pokreti2','snimljeno','prostor','vjezbe','vjezbe2','tv/lik'],function(){if(typeof napraviLik==='function')napraviLik($('crtez'),function(l){lik=l;$('slika').hidden=true;if(st&&!st.kraj)primi(Object.assign({},st,{o:st.o-(performance.now()-kad)/1000}))},function(){lik=null;$('crtez').style.display='none';if(st&&!st.kraj)primi(st)})})}
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
 nova();petlja();probajLik()})()
