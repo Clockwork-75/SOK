@@ -46,3 +46,5 @@ Svatko tko otvori aplikaciju napravi svoj račun (ime i lozinka, bez odobrenja).
 ## Lik i pokreti
 
 `pokreti2.js` opisuje pokrete ključnim pozama, a `el` je visina kamere u stupnjevima za ležeće vježbe. Poslije promjene pokreta pokreni `okviri.node.js` dvaput, `mjeri.node.js`, `dodir.node.js` i `greske.node.js`, a sličice se stvaraju iz `pregled.html`. `zglobovi.node.js` ispisuje kutove zglobova.
+
+Ključ s oznakom `I` je prolazni: vrijedi samo za kanale koje navodi, a ostali kroz njega teku bez zastoja. Bez te oznake izostavljen kanal zadržava prethodni položaj, pa se ruka ili noga ukoči i zatim trgne. `sklad.node.js` traži takve trzaje, a s nazivom vježbe ispisuje kutove zglobova kroz ciklus.
