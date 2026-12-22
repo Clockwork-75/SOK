@@ -10,6 +10,9 @@ const Dnevnik=(()=>{
 const IZDRZAJ=new Set('wallsit wallsit1 plankpod longlever bocniplank hollow lsit reverseplank stojnarukama loptaplank bearplank copenhagen'.split(' '))
 const PRAG=20 // ponavljanja u seriji nakon kojih je vježba bez utega „svladana” (procjena)
 const jed=id=>IZDRZAJ.has(id)?'s':'pon',saUtegom=id=>(VJ[id].opr||[]).some(o=>o=='Bučice'||o=='Girja')
+// utezi koje korisnik ima; bez popisa vrijedi staro pravilo +1 ili +2 kg
+let imam={};const postaviUtege=u=>{imam=u||{}},tezine=id=>[...new Set((VJ[id].opr||[]).flatMap(o=>imam[o]||[]))].sort((a,b)=>a-b)
+const susjedni=(id,kg,d)=>{const T=tezine(id);if(!T.length)return Math.max(0,Math.min(200,kg+d*(kg+Math.min(0,d)>=10?1:.5)));return d>0?T.find(x=>x>kg+.01)??kg:[...T].reverse().find(x=>x<kg-.01)??0}
 const sr=a=>a.reduce((x,y)=>x+y,0)/a.length
 // svi upisi jedne vježbe, najnoviji prvi
 const upisi=(pov,id)=>pov.filter(z=>z.log?.[id]?.length).map(z=>({ts:z.ts,s:z.log[id]}))
@@ -30,7 +33,13 @@ function cilj(pov,id,rad,sad=Date.now()){const U=upisi(pov,id);if(!U.length)retu
   if(izd){o.n=Math.min(rad,Math.max(5,Math.round((dana>14?n0*.85:n0+(rez==null||rez>=2?5:rez>=1?3:0))/1)));o.pun=o.n>=rad;return o}
   const f=rad/(sr(S.map(x=>x[3]||rad))||rad),n1=n0*(f>1?Math.pow(f,.8):f) // u duljoj seriji ritam padne
   if(dana>14){o.n=Math.max(1,Math.round(n1*.9));o.stanka=1;return o}
-  if(kg>0&&n0>=15&&rez>=2){o.vise=kg+(kg>=12?2:1);o.n=Math.max(5,Math.round(n1*.85));return o}
+  // upisana težina nije na popisu utega: preračunaj na najbližu koju imaš
+  if(kg>0){const T=tezine(id);if(T.length&&!T.some(x=>Math.abs(x-kg)<.3)){const b=T.reduce((a,x)=>Math.abs(x-kg)<Math.abs(a-kg)?x:a);o.vise=b;o.n=Math.max(3,Math.min(30,Math.floor(30*(kg*(1+(n1+(rez??1.5))/30)/b-1)-1)));return o}}
+  if(kg>0){const T=tezine(id),v=T.length?T.find(x=>x>kg+.01):null
+    // s popisom utega: skoči kad procjena (Epley) kaže da bi s težim išlo barem 6 uz rezervu
+    if(v&&n0>=10&&(rez==null||rez>=1)){const e=kg*(1+(n1+(rez??1.5))/30),n2=Math.floor(30*(e/v-1)-1.5);if(n2>=6){o.vise=v;o.n=Math.min(n2,Math.round(n1));return o}}
+    if(T.length&&!v&&n0>=15&&rez>=2)o.vrh=1
+    if(!T.length&&n0>=15&&rez>=2){o.vise=kg+(kg>=12?2:1);o.n=Math.max(5,Math.round(n1*.85));return o}}
   o.n=Math.max(1,Math.round(n1)+(rez==null?1:rez>=3?2:rez>=1?1:0));return o}
 // svladana vježba: dva treninga zaredom puno ponavljanja uz rezervu; tada je teža varijanta korisnija od još ponavljanja
 function svladana(pov,id,smije){if(saUtegom(id))return null;const t=tezaId(id,smije);if(!t)return null;const U=upisi(pov,id).slice(0,2);if(U.length<2)return null
@@ -57,6 +66,6 @@ function prilagodi(p,kako,dur){if(!kako)return p;const q={...p,blokovi:p.blokovi
   if(kako=='kratko'){q.toplo=300;q.isteg=300;const S=q.blokovi.filter(b=>b.vrsta=='snaga'),K=q.blokovi.filter(b=>b.vrsta!='snaga').slice(0,1);let sn=S.slice(0,S.length&&K.length?1:2);const slozi=()=>{q.blokovi=[...sn,...K]};for(const b of sn)b.serije=Math.min(3,b.serije);for(const b of K)b.serije=Math.min(3,b.serije);slozi()
     while(dur(q)>25*60+20){const k=K[0],b=[...sn].reverse().find(x=>x.serije>2);if(k&&k.serije>1)k.serije--;else if(b)b.serije--;else if(k){K.length=0;slozi()}else if(sn.length>1){sn=sn.slice(0,1);slozi()}else if(sn[0]?.serije>1)sn[0].serije--;else break}q.ime=p.ime+', kratko'}
   return q}
-return{LJESTVE,IZDRZAJ,PRAG,jed,saUtegom,upisi,ocjena,najbolja,tezaId,cilj,svladana,svladane,rekord,rekordi,tekst,ritam,minute,danMin,pon,umorni,prilagodi}})()
+return{postaviUtege,tezine,susjedni,LJESTVE,IZDRZAJ,PRAG,jed,saUtegom,upisi,ocjena,najbolja,tezaId,cilj,svladana,svladane,rekord,rekordi,tekst,ritam,minute,danMin,pon,umorni,prilagodi}})()
 // program: u svim danima zamijeni vježbu težom
 Program.prijedji=function(p,kol,dur,id,teza){let n=0;for(const f of[0,1])this.dani(p,kol,dur)[f].forEach((x,d)=>{const kl=kol+f+d,B=x.blokovi.flatMap(b=>b.vj);if(!B.includes(id)||B.includes(teza))return;const Z=p.zamj[kl]??={},izv=Object.keys(Z).find(k=>Z[k].na==id)||id;Z[izv]={na:teza,van:[...(Z[izv]?.van||[]),id]};n++});return n}

@@ -116,9 +116,10 @@ function napraviTelo(buf){const H=ucitaj(buf),J=Object.fromEntries(H.bones.map(b
       if(p.name=='hlace')for(let i=1;i<m.P.length;i+=3)if(m.P[i]>1.045&&m.P[i]!=Math.fround(1.066))m.P[i]=Math.min(m.P[i],1.045)}
     if(p.name=='hlace'){ // širenje prema rubu
       const N=normale(m.P,m.F);for(let i=0;i<m.P.length;i+=3){const y=m.P[i+1],k=.0145+.011*sst(.95,.70,y);for(let c=0;c<3;c++)if(c!=1)m.P[i+c]+=N[i+c]*k}
-      m=podijeli(podijeli(podijeli(m)))}
+      m=podijeli(podijeli(podijeli(m)))
+      for(let i=0;i<m.P.length;i+=3){const x=Math.abs(m.P[i]),y=m.P[i+1];if(x<.05&&y>.80&&y<.93)m.P[i+1]+=.070*(1-sst(.004,.058,x))*(1-sst(.850,.925,y));}}
     else if(p.name=='cipele'){}
-    else if(kon){m=podijeli(m);oblikuj(m,J,globalThis.SNAGA??.16);{const n=normale(m.P,m.F);for(let i=0;i<m.P.length;i+=3){const k=kosa(Math.abs(m.P[i]),m.P[i+1],m.P[i+2])*(.001+.0055*sst(1.735,1.80,m.P[i+1]));for(let c=0;c<3;c++)m.P[i+c]+=n[i+c]*k}}
+    else if(kon){m=podijeli(m);oblikuj(m,J,globalThis.SNAGA??.16);{const n=normale(m.P,m.F);for(let i=0;i<m.P.length;i+=3){const y=m.P[i+1],k=kosa(Math.abs(m.P[i]),y,m.P[i+2])*(.001+.0055*sst(1.735,1.80,y))-(Math.abs(m.P[i])<.21&&y>1.0?.009*sst(1.115,1.055,y):0);for(let c=0;c<3;c++)m.P[i+c]+=n[i+c]*k}}
       m.FU0=m.FU;const F=[],FU=[];for(let f=0;f<m.F.length;f+=4){let hide=true;for(let k=0;k<4;k++){const i=m.F[f+k],x=Math.abs(m.P[i*3]),y=m.P[i*3+1];if(!(y<.062||(y>.745&&y<1.004&&x<.3&&!jeRuka(m,i,H.bones))))hide=false}if(!hide){F.push(m.F[f],m.F[f+1],m.F[f+2],m.F[f+3]);for(let k=0;k<8;k++)FU.push(m.FU[f*2+k])}}m.FU=FU
       m.Fp=m.F;m.F=F;
       {const F=[],FU=[],q=m.Fp;for(let f=0;f<q.length;f+=4){let h=true;for(let k=0;k<4;k++)if(m.P[q[f+k]*3+1]>=.062)h=false;if(!h){for(let k=0;k<4;k++)F.push(q[f+k]);for(let k=0;k<8;k++)FU.push(m.FU0[f*2+k])}}m.cijelo={F,FU}}}

@@ -11,7 +11,7 @@ void main(){vec4 w=bw/dot(bw,vec4(1));vec4 a=vec4(0),b=vec4(0),d=vec4(0);for(int
 const FS_D=`#version 300 es
 precision highp float;void main(){}`
 const FS=`#version 300 es
-precision highp float;precision highp sampler2DShadow;in vec3 wn,wp;in vec4 vc;in vec2 vh,uv;in float vht;in vec4 sp;in vec3 rp;uniform vec3 eye,L,okoC;uniform sampler2DShadow SM;uniform sampler2D TR,TK,TS,TO,TM;uniform float pxw,karta;
+precision highp float;precision highp sampler2DShadow;in vec3 wn,wp;in vec4 vc;in vec2 vh,uv;in float vht;in vec4 sp;in vec3 rp;uniform vec3 eye,L,okoC;uniform sampler2DShadow SM;uniform sampler2D TR,TK,TS,TO,TM;uniform float pxw,karta,kr;
 layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;${GLSL_N}
 float sh(float r){vec3 s=sp.xyz/sp.w*.5+.5;if(s.x<0.||s.x>1.||s.y<0.||s.y>1.)return 1.;float q=0.,a=hs(gl_FragCoord.xy)*6.28;for(int i=0;i<12;i++){float t=sqrt((float(i)+.5)/12.)*r,b=float(i)*2.4+a;q+=texture(SM,vec3(s.xy+vec2(cos(b),sin(b))*t/2048.,s.z-.0016));}return q/12.;}
 float ln(float h,float per,float w){float x=h/per,a=fwidth(x),d=abs(fract(x)-.5)*2.;return (1.-smoothstep(w-a*1.6,w+a*1.6,d))*(1.-smoothstep(.35,.75,a));}
@@ -22,32 +22,34 @@ vec3 bump(vec3 n,vec3 p,float h){vec3 a=dFdx(p),b=dFdy(p),r1=cross(b,n),r2=cross
 float potezi(vec2 h,float w,float k){float l=log2(1./max(w,1e-6)),i=floor(l),a=exp2(i),b=a*2.;return mix(vn(vec2(h.x*a,h.y*a*k)),vn(vec2(h.x*b,h.y*b*k)+9.),l-i);}
 float nabor(vec3 p){float q=atan(p.z,abs(p.x)-.095),y=p.y;float a=vn(vec2(q*2.6+y*7.,y*9.+q)),b=vn(vec2(q*6.-y*19.,y*5.)),c=vn(vec2(q*9.+y*30.,y*14.));float k=exp(-pow((y-.90)/.06,2.));return a*.011+b*.006+c*.0022+k*.006*sin(abs(p.x)*70.+y*50.)*step(0.,p.z)+.0007*sin(q*38.)*smoothstep(1.03,1.04,y);}
 void main(){int m=int(vc.x*255.+.5);vec3 n=normalize(wn),v=normalize(eye-wp);if(m==2){if(texture(TO,uv).r<.17)discard;}
- if(dot(n,v)<0.)n=-n;float per=pxw*(m==7?7.:6.);
+ float lice=step(0.,dot(n,v));if(lice<.5)n=-n;float per=pxw*(m==7?7.:6.);
  float nz=vn(vh*vec2(38.,140.)),nz2=vn(rp.xy*9.+rp.z*7.);
  if(m>=6){float s=m==9?1.:sh(3.);float T=.14+.34*(dot(n,L)*.5+.5)+.58*max(dot(n,L),0.)*s;
-  float ink=vc.y*(vc.y>.6&&m==7?.8:.55)+(1.-s)*.34*step(.5,n.y)+ln(vh.x+(vn(wp.xz*1.3+wp.y)-.5)*.03,per*1.1,.16+.3*vc.y)*(.07+.5*vc.y)*step(vc.y,.4);
+  float ink=vc.y*(vc.y>.6&&m==7?.8:.55)+mix((1.-s)*.34,s*.13,kr)*step(.5,n.y)+ln(vh.x+(vn(wp.xz*1.3+wp.y)-.5)*.03,per*1.1,.16+.3*vc.y)*(.07+.5*vc.y)*step(vc.y,.4);
   o0=vec4(clamp(1.-ink,0.,1.),0.,0.,1.);o1=vec4(n.xy*.5+.5,length(eye-wp),float(m)+1.);return;}
  float alb=.8,ao=1.,sjaj=0.,tr=0.;vec3 ng=n;
+ if(m==0&&karta<.5&&rp.y>.80&&rp.y<1.057&&abs(rp.x)<.24)discard; // koža ispod pojasa ne smije probiti hlačice
  if(m==0){vec3 t=texture(TR,uv).rgb;vec2 q=(t.xy*255.-128.)/127.;float gl=mix(1.6,.8,smoothstep(1.555,1.635,rp.y));vec3 k=vec3(q*gl,1.);n=normalize(okv(n,wp,uv)*k);
-  float ud=(t.z-.5)*2.;ao=1.-clamp(ud*1.5,0.,.62)-clamp((vc.w-.5)*1.5,0.,.35);ao+=clamp(-ud,0.,1.)*.12;
+  float ud=(t.z-.5)*2.;float sr=(1.-smoothstep(.006,.030,abs(rp.x)))*smoothstep(1.02,1.06,rp.y)*(1.-smoothstep(1.50,1.56,rp.y));ao=1.-clamp(ud*1.5,0.,.62)*(1.-.55*sr)-clamp((vc.w-.5)*1.5,0.,.35)*(1.-.60*sr);ao+=clamp(-ud,0.,1.)*.12;
   alb=texture(TK,uv).r;alb=mix(alb,alb*alb*1.15,.35);float ko=smoothstep(.12,.7,vc.y);
   float dl=vn(rp.xy*vec2(900.,260.)+rp.z*700.);alb*=1.-ko*(.52+.34*dl);alb*=1.-vc.y*(1.-ko)*(.35+.75*step(.45,vn(rp.xy*1500.+rp.z*1300.)));sjaj=1.-ko*.7;
+  if(karta<.5&&abs(rp.x)<.24){float pj=smoothstep(1.052,1.125,rp.y)+step(rp.y,1.0);pj=min(pj,1.);alb*=mix(.74,1.,pj);ao*=mix(.62,1.,pj);sjaj*=pj;} // sjena uz pojas
   // pripijene hlačice na karti mišića
   if(karta>.5){float hl=smoothstep(.783,.788,rp.y)*(1.-smoothstep(1.046,1.050,rp.y));float pr=smoothstep(.0,.05,rp.z)*(1.-smoothstep(.05,.10,abs(rp.x)));n=normalize(mix(n,ng,hl*max(.35,pr)));alb=mix(alb,.60-.16*smoothstep(1.022,1.026,rp.y)-.16*(1.-smoothstep(.792,.796,rp.y)),hl);ao=mix(ao,1.,hl*pr);sjaj*=1.-hl;}}
- else if(m==1){n=bump(n,wp,nabor(rp));alb=mix(.40,.30,smoothstep(1.0325,1.0345,rp.y));alb*=.94+.10*vn(rp.xy*vec2(1400.,900.)+rp.z*1200.);ao=1.-clamp((vn(vec2(atan(rp.z,abs(rp.x)-.095)*2.6+rp.y*7.,rp.y*9.+atan(rp.z,abs(rp.x)-.095)))-.5)*-.5,0.,.3);
-  float a=fwidth(rp.z)+1e-5;tr=(1.-smoothstep(.0125-a,.0125+a,abs(rp.z-.010)))*smoothstep(.55,.62,vc.w)*(1.-smoothstep(1.0325,1.0345,rp.y));}
+ else if(m==1){n=bump(n,wp,nabor(rp));alb=mix(.27,.20,smoothstep(1.0325,1.0345,rp.y));alb*=.94+.10*vn(rp.xy*vec2(1400.,900.)+rp.z*1200.);ao=1.-clamp((vn(vec2(atan(rp.z,abs(rp.x)-.095)*2.6+rp.y*7.,rp.y*9.+atan(rp.z,abs(rp.x)-.095)))-.5)*-.5,0.,.3);
+  float a=fwidth(rp.z)+1e-5;tr=(1.-smoothstep(.0125-a,.0125+a,abs(rp.z-.010)))*smoothstep(.55,.62,vc.w)*smoothstep(.085,.10,abs(rp.x))*lice*(1.-smoothstep(1.0325,1.0345,rp.y));}
  else if(m==3){alb=texture(TS,uv).r;alb=pow(alb,.8)*.98+.05;}
  else if(m==2){alb=.10;}
  else if(m==4){vec2 c=vec2(abs(rp.x)-okoC.x,rp.y-okoC.y);float d=length(c);alb=mix(.07,.30+.2*vn(vec2(atan(c.y,c.x)*9.,d*900.)),smoothstep(.0019,.0025,d));alb=mix(alb,.08,smoothstep(.0042,.0052,d));alb=mix(alb,.50,smoothstep(.0052,.0060,d));alb*=mix(.45,1.,smoothstep(.0045,-.002,c.y));ao=.75;sjaj=.6;}
  else{alb=1.-vc.y*1.05;alb=max(alb,.12);sjaj=.35;}
  // svjetlo: jako bočno, meko odozgo, slab odsjaj od poda
- float s=sh(3.4),nl=dot(n,L),kl=smoothstep(-.12,1.,nl)*max(nl*.85+.15,0.);kl*=mix(.10,1.,s);
+ float s=sh(3.4),nl=dot(n,L),kl=smoothstep(-.12,1.,nl)*max(nl*.85+.15,0.);kl*=mix(.26,1.,s);
  vec3 L2=normalize(vec3(.85,.25,.35));float hem=.5+.5*n.y,nv=max(dot(n,v),0.),rub=pow(max(dot(n,L2),0.),2.2);
- vec3 hv=normalize(L+v);float sp1=pow(max(dot(n,hv),0.),34.)*.30+pow(max(dot(n,hv),0.),9.)*.10,sp2=pow(max(dot(n,normalize(L2+v)),0.),22.)*.16;
- float lum=alb*(.085+.23*hem*ao+.18*nv*ao+.20*rub*ao+1.02*kl*mix(1.,ao,.7))+sjaj*(sp1*mix(.15,1.,s)+sp2)*ao;
+ vec3 hv=normalize(L+v);float sp1=pow(max(dot(n,hv),0.),26.)*.13+pow(max(dot(n,hv),0.),7.)*.07,sp2=pow(max(dot(n,normalize(L2+v)),0.),16.)*.07;
+ float lum=alb*(.12+.33*hem*ao+.27*nv*ao+.16*rub*ao+.80*kl*mix(1.,ao,.7))+sjaj*(sp1*mix(.15,1.,s)+sp2)*ao;
  if(m==4&&length(vec2(abs(rp.x)-okoC.x+.0012,rp.y-okoC.y-.0014))<.0010)lum=1.;
  lum*=mix(.72,1.,smoothstep(.0,.42,max(dot(ng,v),0.)));
- float val=pow(clamp(lum*1.10,0.,1.2),.84);val=val/(1.+.10*val*val)*1.06;val=mix(val,smoothstep(.02,.97,val),.60);
+ float val=pow(clamp(lum*1.10,0.,1.2),.84);val=val/(1.+.26*val*val)*1.13;val=mix(val,smoothstep(.02,.97,val),.42);
  {float d=clamp(1.-val,0.,1.),md=4.*d*(1.-d);vec2 hh=m==0?vh:vec2(rp.x+rp.z*.6-rp.y*.5,rp.y+rp.x*.5);float w=pxw*.85,p1=potezi(hh,w,.10),p2=potezi(vec2(hh.y+hh.x*.55,hh.x-hh.y*.3),w*1.1,.12);
   val-=(md+.10)*(p1-.5)*(m==0?.20*(1.-smoothstep(1.50,1.56,rp.y)*.75):m==1?.24:.12)+smoothstep(.40,.80,d)*(p2-.5)*(m==0&&rp.y>1.54?.05:.15);val=clamp(val,0.,1.);}
  val=mix(val,.80,tr*.8);
@@ -57,7 +59,7 @@ void main(){int m=int(vc.x*255.+.5);vec3 n=normalize(wn),v=normalize(eye-wp);if(
 const VQ=`#version 300 es
 out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,0,1);}`
 const FC=`#version 300 es
-precision highp float;in vec2 uv;out vec4 o;uniform sampler2D A,B;uniform vec2 rs;uniform float dpr,sd,fade,prov,mpx,crt;uniform vec3 papir,tinta,lik,crv,zel;uniform vec4 okvir;${GLSL_N}
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D A,B;uniform vec2 rs;uniform float dpr,sd,fade,prov,mpx,crt,kr;uniform vec3 papir,tinta,lik,crv,zel;uniform vec4 okvir;${GLSL_N}
 float ed(vec2 u,float r,out float sil){vec2 t=r/rs;vec4 c=texture(B,u);float e=0.,cov=0.;
  for(int i=0;i<8;i++){float a=float(i)*.3927+.1;vec2 q=vec2(cos(a),sin(a))*t;vec4 x=texture(B,u+q),y=texture(B,u-q);
   float zm=min(min(x.z,y.z),c.z);float dz=abs(x.z+y.z-2.*c.z)/max(zm,.1);float dn=length(x.xy-y.xy);
@@ -78,6 +80,7 @@ void main(){vec2 px=uv*rs/dpr;vec2 wob=vec2(vn(px*.035+sd),vn(px*.035+sd+37.))-.
  float md=d*(1.-d)*4.;float ek=1.-.80*fig;float ink=d+md*((st-.5)*.26*ek+(gr-.5)*.22)+smoothstep(.45,.8,d)*(st2-.5)*.16*ek;ink=mix(d*(.72+.56*gr),ink,fig);ink=clamp(ink,0.,1.)*f;
  float E=mix(e*.80*(.8+.3*gr),max(e*.30,s2*.62*(.55+.6*vn(px*.03))),max(fig,s2));ink=max(ink,E*f);
  vec3 P=mix(papir,lik,fig);P*=1.-.04*(gr-.5);vec3 c=mix(P,tinta,ink*.97);
+ if(kr>.001){float kf=clamp(pow(a.x,1.12)*(.90+.34*(gr-.5)+.16*(st-.5)),0.,1.),kc=mix(ink*.62,max(kf*1.02,E*.42),fig)*f;c=mix(c,mix(papir*mix(1.,.82,fig*f),tinta,clamp(kc,0.,1.)),kr);ink=mix(ink,1.-kf,kr*fig);}
  vec3 bo=mix(zel,crv,step(.5,a.w));float h=a.y*(.86+.28*st);c=mix(c,mix(bo,bo*.35,clamp(ink*.85,0.,1.)),clamp(h,0.,1.)*.86);
  float al=prov>.5?clamp(max(fig*smoothstep(0.,.5,crt),s2*E),0.,1.):1.;o=vec4(c*al,al);}`
 
@@ -117,10 +120,10 @@ function Crtac(canvas,T){
       for(const[k,m]of s.rek||[]){const q=props[k];if(!q||(sha&&/soba|pod/.test(k)))continue;gl.uniform4fv(p.u.M,m||ID);gl.bindVertexArray(q.vao);gl.drawElements(gl.TRIANGLES,q.n,gl.UNSIGNED_INT,0)}}
     gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,sf);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);gl.useProgram(pd.p);draw(pd,true);gl.disable(gl.POLYGON_OFFSET_FILL)
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,s.w,s.h);gl.clearBufferfv(gl.COLOR,0,[1,0,0,1]);gl.clearBufferfv(gl.COLOR,1,[.5,.5,30,20]);gl.clear(gl.DEPTH_BUFFER_BIT)
-    gl.useProgram(pg.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,SM);gl.uniform1i(pg.u.SM,0);TX.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(pg.u[['TR','TK','TS','TO'][i]],i+1)});if(TM){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,TM)}gl.uniform1i(pg.u.TM,7);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(pg.u.okoC,oc);gl.uniform3fv(pg.u.L,L);gl.uniform1f(pg.u.karta,s.karta?1:0)
+    gl.useProgram(pg.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,SM);gl.uniform1i(pg.u.SM,0);TX.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(pg.u[['TR','TK','TS','TO'][i]],i+1)});if(TM){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,TM)}gl.uniform1i(pg.u.TM,7);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(pg.u.okoC,oc);gl.uniform3fv(pg.u.L,L);gl.uniform1f(pg.u.karta,s.karta?1:0);gl.uniform1f(pg.u.kr,s.kreda||0)
     gl.uniform1f(pg.u.pxw,2*V3.len(V3.sub(c.oko,c.cilj))*Math.tan(c.fov*D2/2)/s.h*s.dpr);draw(pg,false)
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,s.w,s.h);gl.disable(gl.DEPTH_TEST);gl.useProgram(pc.p);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ta);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tb)
-    gl.uniform1i(pc.u.A,0);gl.uniform1i(pc.u.B,1);gl.uniform2f(pc.u.rs,s.w,s.h);gl.uniform1f(pc.u.dpr,s.dpr);gl.uniform1f(pc.u.sd,s.sjeme||0);gl.uniform1f(pc.u.mpx,2*V3.len(V3.sub(c.oko,c.cilj))*Math.tan(c.fov*D2/2)/s.h*s.dpr);gl.uniform1f(pc.u.fade,s.fade??1);gl.uniform1f(pc.u.prov,s.prozirno?1:0);gl.uniform1f(pc.u.crt,s.crt??1)
+    gl.uniform1i(pc.u.A,0);gl.uniform1i(pc.u.B,1);gl.uniform2f(pc.u.rs,s.w,s.h);gl.uniform1f(pc.u.dpr,s.dpr);gl.uniform1f(pc.u.sd,s.sjeme||0);gl.uniform1f(pc.u.mpx,2*V3.len(V3.sub(c.oko,c.cilj))*Math.tan(c.fov*D2/2)/s.h*s.dpr);gl.uniform1f(pc.u.fade,s.fade??1);gl.uniform1f(pc.u.prov,s.prozirno?1:0);gl.uniform1f(pc.u.crt,s.crt??1);gl.uniform1f(pc.u.kr,s.kreda||0)
     const b=s.boje;gl.uniform3fv(pc.u.papir,hex(b.papir));gl.uniform3fv(pc.u.tinta,hex(b.tinta));gl.uniform3fv(pc.u.lik,hex(b.lik));gl.uniform3fv(pc.u.crv,hex(b.crv));gl.uniform3fv(pc.u.zel,hex(b.zel||'#1f9d4d'));gl.uniform4fv(pc.u.okvir,s.okvir||[.5,.5,.75,.75])
     gl.drawArrays(gl.TRIANGLES,0,3)}
   return{crtaj,misici,canvas,gl}}

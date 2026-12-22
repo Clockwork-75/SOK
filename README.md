@@ -14,6 +14,10 @@ HIIT i calisthenics bez sprava. Nacrtani 3D vježbač izvodi vježbe dok teče o
 - 181 vježba s pokretom, mišićima i uputama, za četiri razine i različitu opremu.
 - Svaku vježbu možeš raditi i samu, pa odabrati sljedeću.
 - Puls uživo stiže sa sata ili trake koja ga emitira preko Bluetootha.
+- Uz svaku vježbu lik pokaže česte greške i ispravan položaj, a na strani je ritam spuštanja i dizanja.
+- Coach iz upisa prepoznaje zastoj, umor i zapostavljene mišiće te uz savjet navodi izvor.
+- Trening se može pratiti na televizoru: na njemu otvori https://clockwork-75.github.io/SOK/tv/ i u aplikaciji upiši broj sa zaslona.
+- Puls može prijeći i na drugi uređaj s istim računom. Poslužitelj ga drži samo nekoliko sekundi.
 
 Na iPhoneu ili iPadu otvori adresu u Safariju, pa Dijeli i Dodaj na početni zaslon. Nakon prvog otvaranja radi i bez interneta. Puls u Safariju nije moguć jer Safari stranicama ne dopušta Bluetooth, ali radi u pregledniku Bluefy te u Chromeu na Macu, Windowsima i Androidu.
 
@@ -38,3 +42,7 @@ Svatko tko otvori aplikaciju napravi svoj račun (ime i lozinka, bez odobrenja).
 ## Dnevnik
 
 `dnevnik.js` drži upise serija (`z.log` u povijesti treninga), računa cilj, rekorde, ritam i ljestvice težih varijanti. Izvori su navedeni uz pravila; pragovi označeni kao procjena nemaju izravan dokaz.
+
+## Lik i pokreti
+
+`pokreti2.js` opisuje pokrete ključnim pozama, a `el` je visina kamere u stupnjevima za ležeće vježbe. Poslije promjene pokreta pokreni `okviri.node.js` dvaput, `mjeri.node.js`, `dodir.node.js` i `greske.node.js`, a sličice se stvaraju iz `pregled.html`. `zglobovi.node.js` ispisuje kutove zglobova.

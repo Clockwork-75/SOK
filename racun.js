@@ -4,7 +4,7 @@
 const Racun=(()=>{
 const LOK=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)
 const API=LOK?`http://${location.hostname}:8790/sok`:'https://v2202612484810582346.ultrasrv.de/sok'
-const KLJUCEVI=['glas','postavke','povijest','program','programi','samo','slog','zvuk']
+const KLJUCEVI=['glas','postavke','povijest','program','programi','provjere','samo','slog','zvuk']
 const LS=localStorage,j=(k,d)=>{try{return JSON.parse(LS.getItem(k))??d}catch{return d}},z=(k,v)=>{try{LS.setItem(k,JSON.stringify(v))}catch{}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 let racuni=j('sok.racuni',[]),aktivan=LS.getItem('sok.aktivan')
@@ -14,6 +14,7 @@ const pref=id=>'olovka.'+id+'.'
 const kljuc=k=>pref(aktivan||'nitko')+k
 const meta=()=>j(pref(aktivan)+'_meta',{k:{},sink:0})
 const spremiMetu=m=>z(pref(aktivan)+'_meta',m)
+const bez=()=>LS.getItem('sok.bez')
 const stanje={posao:false,greska:'',zadnja:meta().sink,mozeSad:()=>true,naPromjenu:()=>{}}
 let tajmer
 
@@ -39,7 +40,7 @@ async function sinkroniziraj(){
     for(const[k,s]of Object.entries(d.kljucevi||{})){if(!KLJUCEVI.includes(k))continue
       const l=m.k[k]||{t:0,p:1,s:0};if(s.t==l.s&&l.p)continue
       if(!l.p&&s.t!=l.s){                                  // promijenjeno i ovdje i drugdje
-        if(k=='povijest'){const sp=spojiPovijest(j(kljuc(k),[]),s.v,j(kljuc('obrisano'),[]));z(kljuc(k),sp);m.k[k]={t:Date.now(),p:0,s:s.t};promijenjeno=true;continue}
+        if(k=='povijest'||k=='provjere'){const sp=spojiPovijest(j(kljuc(k),[]),s.v,j(kljuc('obrisano'),[]));z(kljuc(k),sp);m.k[k]={t:Date.now(),p:0,s:s.t};promijenjeno=true;continue}
         if(s.t>=l.t){z(kljuc(k),s.v);m.k[k]={t:s.t,p:1,s:s.t};promijenjeno=true}else m.k[k]={...l,s:s.t};continue}
       if(l.p&&s.t>l.t){z(kljuc(k),s.v);m.k[k]={t:s.t,p:1,s:s.t};promijenjeno=true}else m.k[k]={...l,s:s.t}}
     const pr={};for(const k of KLJUCEVI){const l=m.k[k];if(l&&!l.p){const v=LS.getItem(kljuc(k));pr[k]={v:v==null?null:JSON.parse(v),t:l.t};gotovo[k]=l.t}}
@@ -53,10 +54,14 @@ async function sinkroniziraj(){
   return promijenjeno}
 
 // stari podaci od prije računa (olovka.<ključ>) prelaze u prvi račun na uređaju; vrijeme 1 znači: ono što je već na poslužitelju je važnije
-function prenesiStare(){const m=meta();for(const k of KLJUCEVI){const v=LS.getItem('olovka.'+k);if(v==null)continue;if(LS.getItem(kljuc(k))==null){LS.setItem(kljuc(k),v);m.k[k]={t:1,p:0,s:0}}}spremiMetu(m);for(const k of KLJUCEVI)LS.removeItem('olovka.'+k);LS.setItem('sok.preneseno','1')}
-const imaStarih=()=>!LS.getItem('sok.preneseno')&&KLJUCEVI.some(k=>LS.getItem('olovka.'+k)!=null)
+// podaci koji već leže na uređaju bez računa: iz vremena prije računa, iz vježbanja bez računa i iz uklonjenog računa istog imena
+const mjesta=(ime,id)=>['olovka.nitko.',...racuni.filter(r=>r.id!=id&&ime&&r.ime.toLowerCase()==ime.toLowerCase()).map(r=>pref(r.id)),...(LS.getItem('sok.preneseno')?[]:['olovka.'])]
+const imaU=p=>KLJUCEVI.some(k=>LS.getItem(p+k)!=null)
+function prenesiStare(L){const m=meta();for(const p of L)for(const k of KLJUCEVI){const v=LS.getItem(p+k);if(v==null)continue;const ima=LS.getItem(kljuc(k));if(ima==null){LS.setItem(kljuc(k),v);m.k[k]={t:k=='povijest'?Date.now():1,p:0,s:0}}else if(k=='povijest'||k=='provjere'){z(kljuc(k),spojiPovijest(j(kljuc(k),[]),j(p+k,[])));m.k[k]={...m.k[k],t:Date.now(),p:0}}}
+  spremiMetu(m);for(const p of L){for(const k of KLJUCEVI)LS.removeItem(p+k);if(p!='olovka.')LS.removeItem(p+'_meta')}LS.setItem('sok.preneseno','1')}
+const imaStarih=()=>mjesta().some(imaU)
 
-function postavi(d,prenesi){racuni=racuni.filter(r=>r.id!=d.id);racuni.unshift({id:d.id,ime:d.ime,token:d.token});aktivan=d.id;z('sok.racuni',racuni);LS.setItem('sok.aktivan',d.id);if(prenesi)prenesiStare()}
+function postavi(d,prenesi){racuni=racuni.filter(r=>r.id!=d.id);racuni.unshift({id:d.id,ime:d.ime,token:d.token});aktivan=d.id;z('sok.racuni',racuni);LS.setItem('sok.aktivan',d.id);LS.removeItem('sok.bez');const M=mjesta(d.ime,d.id),isto=M.filter(p=>!/^olovka\.(nitko\.)?$/.test(p));prenesiStare(prenesi?M:isto);racuni=racuni.filter(r=>r.id==d.id||r.ime.toLowerCase()!=d.ime.toLowerCase());z('sok.racuni',racuni)}
 const uredjaj=()=>/iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Računalo'
 
 // ── zaslon prijave ──
@@ -74,13 +79,13 @@ function zaslon(poruka=''){
   ${stari?`<label class="kvacica"><input type="checkbox" name="prenesi" ${novi||!racuni.length?'checked':''}> Prenesi treninge koji su već na ovom uređaju u ovaj račun</label>`:''}
   <p class="greska" role="alert">${esc(poruka)}</p><button class="gumb crven">${novi?'Napravi račun':'Prijavi se'}</button></form>
   <p class="sitno">${novi?'Odobrenje nije potrebno. Ime vide samo oni koji se prijavljuju na istom uređaju.':'Zaboravljenu lozinku može vratiti samo vlasnik aplikacije.'} Treninzi se čuvaju na privatnom poslužitelju u Njemačkoj i služe samo za prijenos između tvojih uređaja.</p>
-  ${aktivan&&ja()?.token?`<button class="gumb lagan mali" data-x="1">Natrag</button>`:''}</div>`
+  ${aktivan&&ja()?.token||bez()&&spremanApp?`<button class="gumb lagan mali" data-x="1">Natrag</button>`:`<button class="gumb lagan mali" data-b="1">Vježbaj bez računa</button><p class="sitno">Treninzi ostaju na ovom uređaju. Kad se prijaviš, prenesu se u račun.</p>`}</div>`
   if(!drugi.length||istekao)setTimeout(()=>el.querySelector(istekao&&!novi?'#rloz':'#rime')?.focus(),50)}
 function zatvori(){if(el)el.hidden=true;document.body.classList.remove('prijava')}
 let gotov;const spreman=new Promise(y=>gotov=y)
 document.addEventListener('click',e=>{if(!el||el.hidden||!el.contains(e.target))return;const b=e.target.closest('button');if(!b)return
   if(b.dataset.n){nacin=b.dataset.n;zaslon()}else if(b.dataset.p){const i=el.querySelector('#rloz');i.type=i.type=='password'?'text':'password';b.textContent=i.type=='password'?'Prikaži':'Sakrij'}
-  else if(b.dataset.r){LS.setItem('sok.aktivan',b.dataset.r);location.reload()}else if(b.dataset.x)zatvori()})
+  else if(b.dataset.r){LS.setItem('sok.aktivan',b.dataset.r);location.reload()}else if(b.dataset.x)zatvori();else if(b.dataset.b){LS.setItem('sok.bez','1');LS.removeItem('sok.aktivan');if(spremanApp||aktivan)return location.reload();zatvori();gotov()}})
 document.addEventListener('submit',async e=>{if(e.target.id!='racunforma')return;e.preventDefault();e.stopImmediatePropagation()
   const f=e.target,b=f.querySelector('.gumb'),ime=f.ime.value.trim(),loz=f.lozinka.value,prenesi=!!f.prenesi?.checked
   if(nacin=='novi'&&loz.length<8)return zaslon('Lozinka neka ima barem 8 znakova.')
@@ -88,12 +93,13 @@ document.addEventListener('submit',async e=>{if(e.target.id!='racunforma')return
   try{const d=await zovi(nacin=='novi'?'/racun':'/prijava',{ime,lozinka:loz,uredjaj:uredjaj()}),bio=aktivan;postavi(d,prenesi);istekao=null
     if(bio&&bio!=d.id||spremanApp)return location.reload()
     await sinkroniziraj();zatvori();gotov()}
-  catch(x){const pr=nacin;zaslon(x.kod?x.message:'Nema veze s poslužiteljem. Provjeri internet.');nacin=pr;const i=el.querySelector('#rime');if(i)i.value=ime}},true)
+  catch(x){const pr=nacin;zaslon(x.kod?x.message:navigator.onLine===false?'Uređaj nije na internetu.':'Internet radi, ali poslužitelj ne odgovara. Do popravka možeš vježbati bez računa.');nacin=pr;const i=el.querySelector('#rime');if(i)i.value=ime}},true)
 let spremanApp=false
 
 // aplikacija čeka ovo prije prvog crtanja: prijavljen korisnik i (ako ide brzo) svježi podaci
 async function pripremi(){
-  if(!ja()?.token){istekao=ja()?.ime||null;zaslon();await spreman}
+  if(!ja()?.token&&bez()&&!aktivan);
+  else if(!ja()?.token){istekao=ja()?.ime||null;zaslon();await spreman}
   else await Promise.race([sinkroniziraj(),new Promise(y=>setTimeout(y,2500))])
   spremanApp=true}
 function odjava(){const r=ja();if(!r)return;if(r.token)zovi('/odjava',{},r.token).catch(()=>{})
@@ -105,5 +111,5 @@ addEventListener('online',()=>sinkroniziraj())
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sinkroniziraj()})
 setInterval(()=>{if(!document.hidden)sinkroniziraj()},300000)
 
-return{kljuc,promjena,obrisan,sinkroniziraj,pripremi,odjava,lozinka,neposlano,stanje,ime:()=>ja()?.ime||'',drugi:()=>racuni.filter(r=>r.id!=aktivan).length,promijeni:()=>{nacin='prijava';zaslon()}}
+return{kljuc,promjena,obrisan,sinkroniziraj,pripremi,odjava,lozinka,neposlano,stanje,ime:()=>ja()?.ime||'Bez računa',prijavljen:()=>!!ja()?.token,zovi:(put,t)=>zovi(put,t,ja()?.token),API,token:()=>ja()?.token,drugi:()=>racuni.filter(r=>r.id!=aktivan).length,promijeni:()=>{nacin='prijava';zaslon()}}
 })()

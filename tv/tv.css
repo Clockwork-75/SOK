@@ -1,0 +1,13 @@
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{--papir:#fbfaf7;--tinta:#17181c;--crv:#d92a1a;--siva:#5d5f66;background:var(--papir);color:var(--tinta);font:400 2.6vh/1.35 "Sofia Sans",system-ui,sans-serif;cursor:none;transition:background .3s,color .3s}
+body.tamno{--papir:#15171c;--tinta:#ece8df;--crv:#f0503f;--siva:#a5a7ad}body.odmor{--papir:#2347d6;--tinta:#fff;--crv:#fff;--siva:#fff}body.tamno.odmor{--papir:#1b349c}
+#crtez{position:fixed;left:0;top:0;width:100%;height:100%}#slika{position:fixed;right:4vw;top:12vh;width:52vw;border-radius:2vh}
+h1,h2,#kod,#sat,#faza,#ost,#puls b,#pauza{font-family:"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif;font-weight:800;line-height:.95}
+#uvod{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:var(--papir)}#uvod[hidden],#tr[hidden],#puls[hidden],#pauza[hidden],#slika[hidden]{display:none}
+#uvod>div{width:42vw}.lg img{width:36vw;height:auto;display:block}#uvod h1{font-size:9vh}#kodp{margin:3vh 0 1vh;font-size:3.2vh}#kod{font-size:30vh;letter-spacing:.02em;color:var(--crv)}#stanje{color:var(--siva)}
+#tr{position:fixed;left:0;top:0;right:0;bottom:0;padding:5vh 4vw}.l{width:40vw;padding-top:3vh}#faza{font-size:5.2vh}#sat{font-size:46vh;line-height:.8;letter-spacing:-.045em;margin:1.5vh 0 2vh -.02em;font-variant-numeric:tabular-nums}.kraj #sat{color:var(--crv)}
+#ime{font-size:9vh}#meta{font-size:3.4vh;margin-top:1.4vh}#uputa{font-size:2.9vh;margin-top:1.2vh;max-width:34ch;color:var(--siva)}
+#puls{position:fixed;right:4vw;top:5vh;display:flex;align-items:center}#puls svg{width:5vh;height:5vh;fill:var(--crv);margin-right:1vh}#puls b{font-size:9vh}
+.d{position:fixed;left:4vw;right:4vw;bottom:4.5vh}.red{display:flex;justify-content:space-between;align-items:baseline;font-size:3.6vh;margin-bottom:1.2vh}#ost{font-size:4.6vh}
+#profil{display:flex;align-items:flex-end;height:8vh}#profil i{position:relative;margin-right:2px;border-radius:3px 3px 0 0;overflow:hidden;background:rgba(127,127,127,.32)}#profil i:after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:var(--crv)}
+#pauza{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:26vh;background:var(--papir);opacity:.94}
