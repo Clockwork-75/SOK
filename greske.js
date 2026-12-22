@@ -27,7 +27,8 @@ const L=[
  ['lukg',/Donja leđa se (odvajaju|podižu)|[Ll]eđa se uvijaju|Guranje iz|Leđa gube zaoblj|Rebra se otvaraju/i,['gore'],'spA',(P,a)=>{const n=P.hp[1]<.2;P.sp[0]-=(n?20:26)*a;P.hr[0]+=(n?12:26)*a;P.hp[1]+=(n?.012:.02)*a}],
  ['trupnap',/Trup (se lomi|pada|se naginje$|se naginje naprijed)|Prsa (idu|padaju)|Ramena padaju naprijed|Laktovi padaju|Pad u donji|Bučica se odmiče/i,['stoji','pregib'],'chest',(P,a)=>{const d=dub(P);P.hr[0]+=22*a*d;P.sp[0]+=20*a*d;P.nk[0]+=6*a}],
  ['trupnat',/Trup se naginje unatrag|Kukovi zaostaju/i,['stoji'],'chest',(P,a)=>{P.hr[0]-=15*a;P.sp[0]-=8*a}],
- ['trupbok',/naginje (na|u)|Naginjanje|Zanošenje|Njihanje|Gubitak ravnoteže/i,['stoji','pregib'],'chest',(P,a)=>{P.hr[2]+=9*a;P.sp[2]+=16*a}],
+ // ruke koje slobodno vise (zadane u prostoru, ne uz trup) idu za ramenima
+ ['trupbok',/naginje (na|u)|Naginjanje|Zanošenje|Njihanje|Gubitak ravnoteže/i,['stoji','pregib'],'chest',(P,a)=>{P.hr[2]+=9*a;P.sp[2]+=16*a;for(const s of'LR')if(P['m'+s][0]<.5){P['h'+s][0]-=.145*a;P['h'+s][1]+=(K1(s)*.076-.027)*a}}],
  ['usi',/(Ramena|Rame).*(uš|uh)|Dizanje samo ramenom|Dizanje samo iz vrata/i,['stoji','dolje','pregib','gore','bok'],'neck',(P,a)=>{P.lL[0]+=24*a;P.lR[0]+=24*a;P.nk[0]+=6*a;if(oslonac(P))P.hp[1]-=.075*a}],
  ['glavadolje',/Glava (pada|ide naprijed)|Povlačenje (vrata|glave)|Vrat je napet|Težina je na vratu/i,['stoji','dolje','pregib','gore'],'head',(P,a)=>{P.nk[0]+=34*a}],
  ['glavagore',/Glava je zabač|Vrat je zabač|Zabacivanje glave|Zamah glavom/i,['dolje','gore','stoji'],'head',(P,a)=>{P.nk[0]-=40*a}],

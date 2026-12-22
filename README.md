@@ -29,7 +29,7 @@ Ovo nije liječnički savjet.
 
 - Figura: MakeHuman (CC0). Reljef mišića: Mindfront (CC0).
 - Tenisice: culturalibre i yanix, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), prerađene.
-- Snimke pokreta: [Mixamo](https://www.mixamo.com) (Adobe) i [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), nastala uz potporu NSF EIA-0196217. Ovdje su samo pokreti preračunati na lik aplikacije, bez izvornih datoteka.
+- Snimke pokreta: [Mixamo](https://www.mixamo.com) (Adobe), [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), nastala uz potporu NSF EIA-0196217, i [ACCAD/The Ohio State University](https://accad.osu.edu/research/motion-lab/mocap-system-and-data), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), prerađeno. Ovdje su samo pokreti preračunati na lik aplikacije, bez izvornih datoteka.
 - Font: Sofia Sans, [SIL Open Font License 1.1](https://openfontlicense.org/).
 
 ## Coach i program
