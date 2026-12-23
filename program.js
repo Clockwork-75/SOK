@@ -13,6 +13,7 @@ Object.assign(IZVORI,{
 const CILJEVI={oboje:{ime:'Snaga i kondicija',uS:.62},snaga:{ime:'Snaga i mišići',uS:.88},kondicija:{ime:'Kondicija',uS:.38}}
 const PODJELA=(()=>{const C=['Cijelo tijelo'],G=['Gornji dio'],N=['Noge','Trup'];return{2:[C,C],3:[C,C,C],4:[G,N,G,N],5:[G,N,C,G,N],6:[G,N,C,G,N,C]}})()
 const TESTOVI=[['sklek','Sklekovi bez stanke','broj'],['plank','Plank na podlakticama','sekundi'],['most','Glute bridge na jednoj nozi, slabija strana','broj']]
+const dodaj=(n,z)=>z?Math.max(Math.min(2,n),n+z):n
 const zarez=x=>String(Math.round(x*10)/10).replace('.',',')
 const Program={
  postavke:c=>({cilj:c.pr.cilj,nagl:[...c.pr.nagl],tj:c.pr.tj,dana:c.pr.dana,min:c.min,razina:c.razina,oprema:[...c.oprema],skokovi:!!c.skokovi,tezina:c.tezina}),
@@ -31,7 +32,7 @@ const Program={
   const z=O[O.length-1],stanka=z?Math.floor((sad-z.ts)/DAN):0;if(stanka>=21){blago=p.dana;koliko=2}else if(stanka>=10&&!blago){blago=1;koliko=1}
   return{i,gotov:i>=n,odradeno:O.length,pre:Object.values(p.odr).filter(x=>x.pre).length,pom,korak:blago?koliko:0,stanka,predah:O.length>1&&O.slice(-2).every(x=>x.rpe>=9),zadnji:z?.ts||0}},
  trening(p,i,kol,dur,s={}){const w=Math.floor(i/p.dana),d=i%p.dana,T=this.tjedni(p)[w],x=this.dani(p,kol,dur)[T.faza][d],mek=s.predah||T.vrsta!='gradnja',u=T.u,g5=v=>Math.round(v/5)*5,dr=(mek?(T.vrsta=='završni'&&!s.predah?(T.faza?5:0):-5):T.faza?g5(10*(u-.45)/.55):g5(-10+10*u))+5*(s.pom||0)-5*(s.korak||0),
-  bl=x.blokovi.map(b=>b.vrsta=='snaga'?{...b,rad:Math.max(20,Math.min(60,b.rad+dr)),odmor:b.odmor+Math.max(0,...b.vj.map(i=>p.uci?.[i]?.o||0)),serije:mek?Math.max(1,Math.round(b.serije*.6)):Math.max(Math.min(2,b.serije),b.serije-(u<.5?1:0)-(s.korak>1?1:0))+Math.max(0,...b.vj.map(i=>p.uci?.[i]?.s||0))}:{...b,rad:Math.max(20,Math.min(60,b.rad+(T.faza?5:0)-5*(s.korak||0)+Math.min(0,5*(s.pom||0)))),serije:Math.max(1,Math.round(b.serije*(mek?.55:.7+.3*u)))})
+  dod=mek||s.korak>1?null:s.dod||this.dodaci?.(p,w,kol,dur)?.[d];let js=-1;const bl=x.blokovi.map(b=>b.vrsta=='snaga'?{...b,rad:Math.max(20,Math.min(60,b.rad+dr)),odmor:b.odmor+Math.max(0,...b.vj.map(i=>p.uci?.[i]?.o||0)),serije:mek?Math.max(1,Math.round(b.serije*.6)):dodaj(Math.max(Math.min(2,b.serije),b.serije-(u<.5?1:0)-(s.korak>1?1:0))+Math.max(0,...b.vj.map(i=>p.uci?.[i]?.s||0)),dod?.[++js]||0)}:{...b,rad:Math.max(20,Math.min(60,b.rad+(T.faza?5:0)-5*(s.korak||0)+Math.min(0,5*(s.pom||0)))),serije:Math.max(1,Math.round(b.serije*(mek?.55:.7+.3*u)))})
   const pl0=x=>({toplo:x.toplo,isteg:300,zagr:x.zagr,ist:x.ist,blokovi:bl}),K=bl.find(b=>b.vrsta!='snaga');while(dur(pl0(x))>p.min*60+150){if(K&&K.serije>2)K.serije--;else{const b=bl.filter(b=>b.vrsta=='snaga'&&b.serije>2).pop();if(!b)break;b.serije--}}
   const pl={ime:x.fokus.map((f,j)=>j?f.toLowerCase():f).join(' i '),toplo:x.toplo,isteg:300,zagr:x.zagr,ist:x.ist,blokovi:bl,prog:i};return{plan:pl,T,d,s:dur(pl)}},
  opis(b){return b?`${broj(b.serije,'serija','serije','serija')} po ${b.rad} s`:''},
@@ -41,9 +42,10 @@ const Program={
   if(t.T.faza==1&&t.T.vrsta=='gradnja'&&this.tjedni(p)[w-2]?.faza==0)r('Počinje druga faza. Dio vježbi prelazi u težu ili srodnu varijantu, ostale ostaju iste da se napredak vidi.','varijacija','varijante')
   if(s.predah)r('Zadnja dva treninga bila su vrlo teška, pa je ovaj skraćen. Nakon njega nastavljamo gdje smo stali.','prilagodba','procjena');else if(s.pom<0)r(`Zadnji treninzi bili su vrlo teški, pa je svaka serija ${-5*s.pom} s kraća od plana.`,'prilagodba','procjena');else if(s.pom>0)r(`Treninzi su ti bili lagani, pa je svaka serija ${5*s.pom} s dulja od plana.`,'prilagodba','procjena')
   if(s.korak)r(`${s.stanka>=10?`Zadnji trening bio je prije ${broj(s.stanka,'dan','dana','dana')}. Vraćamo se korak unatrag.`:'Vraćamo se postupno nakon stanke.'} Snaga se uglavnom drži do tri tjedna, a izgubljeno se brzo vraća.`,'gubitak','povratak')
+  {const D=()=>this.dodaci?.(p,w-1,kol,dur)?.[i%p.dana],q=t.T.vrsta=='gradnja'&&!s.predah&&!(s.korak>1)?D():null,n=(q||[]).reduce((a,x)=>a+x,0);if(n)r(n>0?`Nakon provjere prošlih tjedana ovdje je ${broj(n,'krug','kruga','krugova')} snage više nego u osnovnom planu.`:`Nakon provjere prošlih tjedana ovdje je ${broj(-n,'krug','kruga','krugova')} snage manje nego u osnovnom planu.`,'prilagodba','procjena')}
   if(kol!='ok')r(kol=='bez'?'Koljeno je označeno kao bolno, pa su vježbe koje ga savijaju pod teretom zamijenjene. Kad to isključiš, vraćaju se stare. Ako bol potraje, javi se liječniku.':'Uključeno je čuvanje koljena, pa birane vježbe manje opterećuju koljeno.','koljeno')
   return R},
- serije(p,w,kol,dur){const m={};for(let d=0;d<p.dana;d++){const x=serijeMisica(this.trening(p,w*p.dana+d,kol,dur).plan.blokovi);for(const g in x)m[g]=(m[g]||0)+x[g]}return m},
+ serije(p,w,kol,dur,kum){const m={},D=kum?this.dodaci(p,w,kol,dur,kum)||[]:null;for(let d=0;d<p.dana;d++){const x=serijeMisica(this.trening(p,w*p.dana+d,kol,dur,D?{dod:D[d]||[]}:{}).plan.blokovi);for(const g in x)m[g]=(m[g]||0)+x[g]}return m},
  minuta(p,w,kol,dur,vrsta){let s=0;for(let d=0;d<p.dana;d++)for(const b of this.trening(p,w*p.dana+d,kol,dur).plan.blokovi)if(!vrsta||b.vrsta==vrsta)s+=b.serije*b.vj.length*b.rad;return s/60},
  dio(p){return({1:.25,2:.15,3:.10,4:.05})[p.razina]*Math.min(1.1,p.tj/10)},
  // objašnjenje: cilj, na temelju čega, zašto ovako

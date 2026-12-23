@@ -4,10 +4,12 @@ const GLSL_N=`
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}`
 const VS=`#version 300 es
-precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 nn;layout(location=2)in uvec4 bi;layout(location=3)in vec4 bw;layout(location=4)in vec4 c;layout(location=5)in vec2 h;layout(location=6)in float ht;layout(location=7)in vec2 tu;
-uniform vec4 M[180];uniform mat4 VP,LP;uniform vec3 eye;out vec3 wn,wp;out vec4 vc;out vec2 vh;out float vht;out vec4 sp;out vec3 rp;out vec2 uv;
+precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 nn;layout(location=2)in uvec4 bi;layout(location=3)in vec4 bw;layout(location=4)in vec4 c;layout(location=5)in vec2 h;layout(location=6)in float ht;layout(location=7)in vec2 tu;layout(location=8)in uvec2 zi;layout(location=9)in vec4 z1;layout(location=10)in vec4 z2;
+uniform vec4 M[180],Z[28],S[6];uniform mat4 VP,LP;uniform vec3 eye;out vec3 wn,wp;out vec4 vc;out vec2 vh;out float vht;out vec4 sp;out vec3 rp;out vec2 uv;
 void main(){vec4 w=bw/dot(bw,vec4(1));vec4 a=vec4(0),b=vec4(0),d=vec4(0);for(int k=0;k<4;k++){int i=int(bi[k])*3;a+=M[i]*w[k];b+=M[i+1]*w[k];d+=M[i+2]*w[k];}
- vec4 q=vec4(p,1);wp=vec3(dot(a,q),dot(b,q),dot(d,q));wn=vec3(dot(a.xyz,nn),dot(b.xyz,nn),dot(d.xyz,nn));vc=c;vh=h;vht=ht;rp=p;uv=tu;sp=LP*vec4(wp+normalize(wn)*.008,1);gl_Position=VP*vec4(wp,1);}`
+ // mišić zadeblja ili splasne duž normale; lopatica povuče kožu za sobom
+ vec4 a1=Z[zi.x],a2=Z[zi.y];vec3 n0=nn-a1.x*z1.xyz-a2.x*z2.xyz,p0=p+nn*(a1.x*z1.w+a2.x*z2.w);if(ht>0.){int l=p.x>0.?0:3;vec4 u=vec4(p0,1);p0+=ht*vec3(dot(S[l],u),dot(S[l+1],u),dot(S[l+2],u));n0+=ht*vec3(dot(S[l].xyz,n0),dot(S[l+1].xyz,n0),dot(S[l+2].xyz,n0));}
+ vec4 q=vec4(p0,1);wp=vec3(dot(a,q),dot(b,q),dot(d,q));wn=vec3(dot(a.xyz,n0),dot(b.xyz,n0),dot(d.xyz,n0));vc=c;vh=h;vht=clamp(a1.y*z1.w+a2.y*z2.w,0.,1.);rp=p;uv=tu;sp=LP*vec4(wp+normalize(wn)*.008,1);gl_Position=VP*vec4(wp,1);}`
 const FS_D=`#version 300 es
 precision highp float;void main(){}`
 const FS=`#version 300 es
@@ -29,8 +31,8 @@ void main(){int m=int(vc.x*255.+.5);vec3 n=normalize(wn),v=normalize(eye-wp);if(
   o0=vec4(clamp(1.-ink,0.,1.),0.,0.,1.);o1=vec4(n.xy*.5+.5,length(eye-wp),float(m)+1.);return;}
  float alb=.8,ao=1.,sjaj=0.,tr=0.;vec3 ng=n;
  if(m==0&&karta<.5&&rp.y>.80&&rp.y<1.057&&abs(rp.x)<.24)discard; // koža ispod pojasa ne smije probiti hlačice
- if(m==0){vec3 t=texture(TR,uv).rgb;vec2 q=(t.xy*255.-128.)/127.;float gl=mix(1.6,.8,smoothstep(1.555,1.635,rp.y));vec3 k=vec3(q*gl,1.);n=normalize(okv(n,wp,uv)*k);
-  float ud=(t.z-.5)*2.;float sr=(1.-smoothstep(.006,.030,abs(rp.x)))*smoothstep(1.02,1.06,rp.y)*(1.-smoothstep(1.50,1.56,rp.y));ao=1.-clamp(ud*1.5,0.,.62)*(1.-.55*sr)-clamp((vc.w-.5)*1.5,0.,.35)*(1.-.60*sr);ao+=clamp(-ud,0.,1.)*.12;
+ if(m==0){vec3 t=texture(TR,uv).rgb;vec2 q=(t.xy*255.-128.)/127.;float gl=mix(1.6,.8,smoothstep(1.555,1.635,rp.y))*(1.+1.7*vht);vec3 k=vec3(q*gl,1.);n=normalize(okv(n,wp,uv)*k);
+  float ud=(t.z-.5)*2.;float sr=(1.-smoothstep(.006,.030,abs(rp.x)))*smoothstep(1.02,1.06,rp.y)*(1.-smoothstep(1.50,1.56,rp.y));ao=1.-clamp(ud*(1.5+2.3*vht),0.,.68)*(1.-.55*sr)-clamp((vc.w-.5)*1.5,0.,.35)*(1.-.60*sr);ao+=clamp(-ud,0.,1.)*.12;
   alb=texture(TK,uv).r;alb=mix(alb,alb*alb*1.15,.35);float ko=smoothstep(.12,.7,vc.y);
   float dl=vn(rp.xy*vec2(900.,260.)+rp.z*700.);alb*=1.-ko*(.52+.34*dl);alb*=1.-vc.y*(1.-ko)*(.35+.75*step(.45,vn(rp.xy*1500.+rp.z*1300.)));sjaj=1.-ko*.7;
   if(karta<.5&&abs(rp.x)<.24){float pj=smoothstep(1.052,1.125,rp.y)+step(rp.y,1.0);pj=min(pj,1.);alb*=mix(.74,1.,pj);ao*=mix(.62,1.,pj);sjaj*=pj;} // sjena uz pojas
@@ -90,15 +92,16 @@ const M4={mul:(a,b)=>{const r=new Float32Array(16);for(let i=0;i<4;i++)for(let j
   persp:(f,a,n,z,ox=0,oy=0)=>{const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,-ox,-oy,(z+n)/(n-z),-1,0,0,2*z*n/(n-z),0])},
   ortho:(s,n,f)=>new Float32Array([1/s,0,0,0,0,1/s,0,0,0,0,-2/(f-n),0,0,0,-(f+n)/(f-n),1])}
 
+const NULA=new Float32Array(112)
 function Crtac(canvas,T){
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});if(!gl)throw Error('WebGL2 nije dostupan')
   gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')
   const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
     gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i),k=a.name.replace('[0]','');u[k]=gl.getUniformLocation(p,a.name)}return{p,u}}
   const pg=prog(VS,FS),pd=prog(VS,FS_D),pc=prog(VQ,FC)
-  function mesh({P,N,BI,BW,C,H,I,U}){const vao=gl.createVertexArray();gl.bindVertexArray(vao);const at=(l,d,n,t,norm,int)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);gl.enableVertexAttribArray(l);int?gl.vertexAttribIPointer(l,n,t,0,0):gl.vertexAttribPointer(l,n,t,norm,0,0);return b}
-    at(0,P,3,gl.FLOAT);at(1,N,3,gl.FLOAT);at(2,BI,4,gl.UNSIGNED_BYTE,false,true);at(3,BW,4,gl.UNSIGNED_BYTE,true);at(4,C,4,gl.UNSIGNED_BYTE,true);at(5,H,2,gl.FLOAT);if(U)at(7,U,2,gl.FLOAT);const hb=at(6,new Float32Array(P.length/3),1,gl.FLOAT)
-    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);return{vao,n:I.length,hb}}
+  function mesh({P,N,BI,BW,C,H,I,U,ZI,Z1,Z2,ZL}){const vao=gl.createVertexArray();gl.bindVertexArray(vao);const at=(l,d,n,t,norm,int)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);gl.enableVertexAttribArray(l);int?gl.vertexAttribIPointer(l,n,t,0,0):gl.vertexAttribPointer(l,n,t,norm,0,0);return b}
+    at(0,P,3,gl.FLOAT);at(1,N,3,gl.FLOAT);at(2,BI,4,gl.UNSIGNED_BYTE,false,true);at(3,BW,4,gl.UNSIGNED_BYTE,true);at(4,C,4,gl.UNSIGNED_BYTE,true);at(5,H,2,gl.FLOAT);if(U)at(7,U,2,gl.FLOAT);const nv=P.length/3;at(6,ZL||new Float32Array(nv),1,gl.FLOAT);at(8,ZI||new Uint8Array(nv*2),2,gl.UNSIGNED_BYTE,false,true);at(9,Z1||new Float32Array(nv*4),4,gl.FLOAT);at(10,Z2||new Float32Array(nv*4),4,gl.FLOAT)
+    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);return{vao,n:I.length}}
   const body=mesh(spojiTelo(T)),body2=mesh(spojiTelo(T,[T.kartaKoza,...T.parts.filter(p=>/cipele|oko|obrve/.test(p.name))],'_k')),props={},ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0]);for(const k in T.rekviziti)props[k]=mesh(T.rekviziti[k])
   // mete
   const SM=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,SM);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,2048,2048);for(const[k,v]of[[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)
@@ -116,7 +119,7 @@ function Crtac(canvas,T){
   function crtaj(s){size(s.w,s.h);const L=V3.norm(s.svjetlo||[-.78,.86,.50]),c=s.kam,f=s.fokus||[0,.5,0]
     const VP=M4.mul(M4.persp(c.fov*D2,s.w/s.h,.3,40,c.ox||0,c.oy||0),M4.look(c.oko,c.cilj)),LP=M4.mul(M4.ortho(1.75,.1,9),M4.look(V3.add(f,L,4.5),f))
     const draw=(p,sha)=>{gl.uniformMatrix4fv(p.u.VP,false,sha?LP:VP);gl.uniformMatrix4fv(p.u.LP,false,LP);p.u.eye&&gl.uniform3fv(p.u.eye,c.oko)
-      if(s.mats){gl.uniform4fv(p.u.M,s.mats);const tb=s.karta?body2:body;gl.bindVertexArray(tb.vao);gl.drawElements(gl.TRIANGLES,tb.n,gl.UNSIGNED_INT,0)}
+      if(s.mats){gl.uniform4fv(p.u.M,s.mats);gl.uniform4fv(p.u.Z,s.zivo?s.zivo.Z:NULA);gl.uniform4fv(p.u.S,s.zivo?s.zivo.S:NULA.subarray(0,24));const tb=s.karta?body2:body;gl.bindVertexArray(tb.vao);gl.drawElements(gl.TRIANGLES,tb.n,gl.UNSIGNED_INT,0)}
       for(const[k,m]of s.rek||[]){const q=props[k];if(!q||(sha&&/soba|pod/.test(k)))continue;gl.uniform4fv(p.u.M,m||ID);gl.bindVertexArray(q.vao);gl.drawElements(gl.TRIANGLES,q.n,gl.UNSIGNED_INT,0)}}
     gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,sf);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);gl.useProgram(pd.p);draw(pd,true);gl.disable(gl.POLYGON_OFFSET_FILL)
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,s.w,s.h);gl.clearBufferfv(gl.COLOR,0,[1,0,0,1]);gl.clearBufferfv(gl.COLOR,1,[.5,.5,30,20]);gl.clear(gl.DEPTH_BUFFER_BIT)
@@ -144,4 +147,5 @@ function spojiTelo(T,parts=T.parts,kljuc='_m'){if(T[kljuc])return T[kljuc];let n
       if(mat==4)tint=T.tonOka(Math.abs(x),y,z,nx*s,ny,nz)
       C[(v+i)*4]=mat;C[(v+i)*4+1]=tint*255;C[(v+i)*4+2]=Math.max(0,Math.min(255,127.5+(mat==0||mat==1?p.O[i]*(mat==0?(y>1.585?KL:KT):60):0)));C[(v+i)*4+3]=mat==0?Math.max(0,Math.min(255,127.5+p.S[i]*SIR)):ex*255
       }    for(let f=0;f<p.F.length;f+=4){const a=p.F[f]+v,b=p.F[f+1]+v,c=p.F[f+2]+v,d=p.F[f+3]+v;I[t++]=a;I[t++]=b;I[t++]=c;I[t++]=a;I[t++]=c;I[t++]=d}v+=n}
-  return T[kljuc]={P,N,BI,BW,C,H,I,U}}
+  const zi=new Uint8Array(nv*2),z1=new Float32Array(nv*4),z2=new Float32Array(nv*4),zl=new Float32Array(nv);if(typeof Misicje!='undefined'){let v=0;for(const p of parts){Misicje.tezine(T,p);zi.set(p.ZI,v*2);z1.set(p.Z1,v*4);z2.set(p.Z2,v*4);zl.set(p.ZL,v);v+=p.P.length/3}}
+  return T[kljuc]={P,N,BI,BW,C,H,I,U,ZI:zi,Z1:z1,Z2:z2,ZL:zl}}

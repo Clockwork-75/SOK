@@ -34,6 +34,10 @@ Ovo nije liječnički savjet.
 
 ## Coach i program
 
+`misicje.js` oživljava muskulaturu: iz kutova zglobova i popisa mišića vježbe računa koliko se koji mišić skratio i zadebljao, a lopatice okreće i pomiče po rebrima. Pomak točaka radi grafička kartica u `crtez.js`. Iznosi su procjena prema anatomiji, nisu izmjereni na snimljenoj osobi.
+
+`tjedno.js` nakon svakog tjedna programa uspoređuje planirane i odrađene serije po mišiću, pa doda ili skine serije i napiše zašto. Dodaje najviše za tri mišića tjedno, propušteno ne nadoknađuje, a trening ostaje u zadanim minutama. Provjera: `node alati/tjedno.node.js 400`.
+
 `coach.js` slaže jedan trening i mijenja samo odabranu vježbu za onu sličnog učinka. `program.js` slaže program od 4 do 12 tjedana: dvije faze, lakši tjedan, završna provjera i prilagodba prema ocjenama. Koljeno se uzima u obzir samo kad je označeno.
 
 ## Računi
