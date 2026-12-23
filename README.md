@@ -48,6 +48,11 @@ Svatko tko otvori aplikaciju napravi svoj račun (ime i lozinka, bez odobrenja).
 
 `pokreti2.js` opisuje pokrete ključnim pozama, a `el` je visina kamere u stupnjevima za ležeće vježbe. Poslije promjene pokreta pokreni `okviri.node.js` dvaput, `mjeri.node.js`, `dodir.node.js` i `greske.node.js`, a sličice se stvaraju iz `pregled.html`. `zglobovi.node.js` ispisuje kutove zglobova.
 
-`snimljeno.js` zamjenjuje 30 pokreta onima sa snimki stvarnih ljudi. Popis i postavke su u `prijenos/popis.js`, a datoteku slaže `prijenos/napravi.js`.
+`snimljeno.js` drži dvije vrste pokreta, a slaže ga `prijenos/napravi.js`:
+
+- 36 pokreta prenesenih izravno sa snimki stvarnih ljudi (`prijenos/popis.js`);
+- 133 izvedena pokreta (`prijenos/izvedeno.js`, postupak u `prijenos/stil.js`): položaji i oslonci ostaju iz `pokreti.js` i `pokreti2.js`, a sa snimke srodne vježbe dolaze raspored u vremenu po dijelovima tijela, držanje trupa i lopatica te njihanje težišta. Burpee inačice i skokovi spojeni su od snimljenih dijelova i ručne sredine. Kod nogu u zamahu (climbers, crab walk) rad zdjelice je izračunat, nije snimljen.
+
+Izvedeni pokreti čitaju ručni zapis, pa nakon promjene u `pokreti2.js` treba ponovno pokrenuti `napravi.js`.
 
 Ključ s oznakom `I` je prolazni: vrijedi samo za kanale koje navodi, a ostali kroz njega teku bez zastoja. Bez te oznake izostavljen kanal zadržava prethodni položaj, pa se ruka ili noga ukoči i zatim trgne. `sklad.node.js` traži takve trzaje, a s nazivom vježbe ispisuje kutove zglobova kroz ciklus.

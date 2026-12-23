@@ -41,7 +41,7 @@ const mem={}
 // sve greške vježbe koje se mogu nacrtati: [{t: tekst, k, mj: zglob, f}]
 function za(v){if(mem[v.id])return mem[v.id];const q=POKRETI[v.id],o=[];if(!q||!q.f||v.uloga)return mem[v.id]=o;const V=new Set([0,.25,.5,.75].map(x=>vrsta(q.f(x*q.dur))));for(const t of v.greske||[]){const g=L.find(x=>x[1].test(t)&&x[2].some(y=>V.has(y))&&!o.some(z=>z.k==x[0]));if(g&&!(NE[v.id]||[]).includes(g[0]))o.push({t,k:g[0],mj:g[3],f:g[4],v:g[2]})}return mem[v.id]=o}
 // ovdje oslonac ne dopušta pomak, pa bi slika lagala
-const NE={dragonflag:['klek'],hindu:['usi'],bocniplank:['usi'],burpeesklek:['pola'],navyseal:['pola'],climberssklek:['kukgore'],bocnirot:['kukpadb'],archrock:['lukd'],lsit:['usi'],loptadodaj:['lukg']}
+const NE={dragonflag:['klek'],hindu:['usi'],bocniplank:['usi'],burpeesklek:['pola'],navyseal:['pola','kukpad'],climberssklek:['kukgore'],bocnirot:['kukpadb'],archrock:['lukd'],lsit:['usi'],loptadodaj:['lukg']}
 const primijeni=(P,g,a,q)=>{if(a>.002){for(const k in P)P[k]=P[k].slice();const w=g.v.includes(vrsta(P))?1:0;if(w)g.f(P,a,q)}return P}
 return{za,primijeni,NE,L,vrsta}})()
 
