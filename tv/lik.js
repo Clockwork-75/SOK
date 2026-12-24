@@ -2,7 +2,7 @@
 'use strict'
 function napraviLik(cv,gotov,odustani){(async()=>{
  const T=napraviTelo(Uint8Array.from(atob(MODEL_B64.replace(/\s/g,'')),c=>c.charCodeAt(0)).buffer)
- T.slike=await Promise.all(['reljef','koza','tenisica','obrva'].map(n=>new Promise((y,x)=>{const i=new Image;i.onload=()=>y(i);i.onerror=()=>x(Error(n));i.src=TEKSTURE[n]})));T.rekviziti=rekviziti()
+ T.slike=await Promise.all(['reljef','koza','tenisica','obrva'].map(n=>new Promise((y,x)=>{const i=new Image;i.onload=()=>y(i);i.onerror=()=>x(Error(n));i.src=TEKSTURE[n]})));T.rekviziti=rekviziti();await ucitajLik(T)
  const K=Kostur(T),C=Crtac(cv,T),TE=[[{papir:'#fbfaf7',tinta:'#17181c',lik:'#ffffff',crv:'#d92a1a'},{papir:'#2347d6',tinta:'#0a1650',lik:'#ffffff',crv:'#ffffff'}],[{papir:'#15171c',tinta:'#ece8df',lik:'#15171c',crv:'#f0503f'},{papir:'#1b349c',tinta:'#07103c',lik:'#ffffff',crv:'#ffffff'}]]
  let id=null,zr=false,b=TE[0][0],kr=0,t=0,zad=0,kv=.75,spor=0,crt=1,mrt=false
  gotov({pokazi(i,z,od,tam){const n=i+z;if(n!==id+zr){id=i;zr=z;t=0;crt=0}b=TE[tam?1:0][od?1:0];kr=tam&&!od?1:0},

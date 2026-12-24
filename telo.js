@@ -126,9 +126,9 @@ function napraviTelo(buf){const H=ucitaj(buf),J=Object.fromEntries(H.bones.map(b
     const N=normale(m.P,m.Fp||m.F);const dio={...m,name:p.name,N,O:udubine(m.P,m.Fp||m.F,N),S:kon?siroko(m.P,m.Fp||m.F,N):null};out.push(razdvoji(dio));if(kon)T2=razdvoji({...dio,F:m.cijelo.F,FU:m.cijelo.FU})}
   return{kartaKoza:T2,bones:H.bones,J,id,potplat:H.potplat,parts:out,tonKoze,tonOka:(x,y,z,nx,ny,nz)=>nz>.93?.92:.02}}
 // kosa, obrve i kratka brada: ton kože na glavi (|x|, y, z u mirnom položaju)
-const KOSA=[[-.06,1.648],[.025,1.655],[.034,1.715],[.062,1.722],[.070,1.690],[.082,1.694],[.090,1.748],[.118,1.768],[.2,1.776]]
+const KOSA=[[-.06,1.648],[.025,1.655],[.034,1.715],[.062,1.722],[.070,1.690],[.080,1.700],[.088,1.753],[.104,1.768],[.118,1.770],[.2,1.776]]
 function rubKose(z){for(let i=1;i<KOSA.length;i++)if(z<KOSA[i][0]){const a=KOSA[i-1],b=KOSA[i];return a[1]+(b[1]-a[1])*Math.max(0,(z-a[0])/(b[0]-a[0]))}return 1.776}
-const kosa=(x,y,z)=>y<1.63?0:(1-sst(.069,.074,x)*sst(1.730,1.722,y)*sst(.024,.032,z)*sst(.072,.066,z))*sst(-.007,.013,y-rubKose(z)+(x>.03&&z>.08?(x-.03)*.10:0))
+const kosa=(x,y,z)=>y<1.63?0:(1-sst(.069,.074,x)*sst(1.730,1.722,y)*sst(.024,.032,z)*sst(.072,.066,z))*sst(-.006,.010,y-rubKose(z)-(z>.060?-(.0040+.0045*sst(.050,.066,x)-.0062*sst(.022,.042,x)*(1-sst(.050,.064,x)))*sst(.060,.085,z):0)+.0016*Math.sin(x*410+z*260)+.0010*Math.sin(x*930-z*510))
 function tonKoze(x,y,z,nx,ny,nz){if(y<1.55)return 0;let t=kosa(x,y,z)*(.34+.48*sst(1.690,1.765,y+.10*sst(.0,-.05,z)*.2))
   const usta=sst(.030,.020,x)*sst(.0085,.0045,Math.abs(y-1.6385)),br=sst(1.678,1.640,y+.016*sst(.034,.022,x)-.012*sst(.11,.08,z))*sst(1.585,1.606,y)*sst(.040,.072,z)*(1-usta)*(1-sst(.069,.074,x))
   return Math.max(t,br*.24,usta*.22)}

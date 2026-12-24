@@ -13,7 +13,8 @@ function Gradi(){const P=[],N=[],C=[],H=[],I=[];const v=(p,n,m,t,h)=>{P.push(...
 
 function rekviziti(){const R={}
   R.bucica=Gradi().vrti([0,0,-.07],[0,0,1],[[0,.0145],[.14,.0145]],5,.12,16).vrti([0,0,.062],[0,0,1],[[0,0],[0,.046],[.008,.055],[.064,.055],[.072,.046],[.072,0]],5,.62,6,true).vrti([0,0,-.062],[0,0,-1],[[0,0],[0,.046],[.008,.055],[.064,.055],[.072,.046],[.072,0]],5,.62,6,true).gotovo()
-  R.struna=Gradi().box([0,.004,0],[.78,.008,2.15],7,.16).gotovo()
+  {const G=Gradi(),K=[],x=.39,z=1.075,r=.045,h=.008;for(const[sx,sz,f]of[[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]])for(let i=0;i<=8;i++){const a=(f+i/8)*Math.PI/2;K.push([sx*(x-r)+Math.cos(a)*r,sz*(z-r)+Math.sin(a)*r])}
+   K.forEach((p,i)=>{const q=K[(i+1)%K.length];G.quad([p[0],h,p[1]],[q[0],h,q[1]],[0,h,0],[0,h,0],8,.2).quad([q[0],0,q[1]],[p[0],0,p[1]],[p[0],h,p[1]],[q[0],h,q[1]],8,.6)});R.struna=G.gotovo()}
   // girja: ručka u ishodištu, tijelo niz os x (smjer prstiju)
   {const G=Gradi();G.vrti([.075,0,0],[1,0,0],[[0,.03],[.02,.055],[.06,.092],[.11,.100],[.16,.086],[.195,.055],[.20,0]],5,.62,22);const p=[];for(let i=0;i<=14;i++){const f=-.42+i/14*(Math.PI+.84);p.push([.050-Math.sin(f)*.052,0,Math.cos(f)*.062])}G.cijev(p,.0155,5,.5);R.girja=G.gotovo()}
   {const p=[];for(let i=0;i<=20;i++){const f=i/20*Math.PI;p.push([-Math.cos(f)*.325,Math.sin(f)*.325])}const G=Gradi().vrti([0,0,0],[0,1,0],p,5,.10,40);for(const h of[-.2,-.1,0,.1,.2]){const q=Math.sqrt(.325*.325-h*h)+.0012;G.vrti([0,h-.003,0],[0,1,0],[[0,q],[.006,q]],5,.5,40)}R.lopta=G.gotovo()}
