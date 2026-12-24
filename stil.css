@@ -290,3 +290,4 @@ html.tamno #prozor::backdrop{background:rgb(0 0 0/.6)}html.tamno #prozor{box-sha
 /* odgovori o naglascima u tjednoj provjeri */
 .osj{display:grid;gap:14px;padding:16px 0;border-block:1px solid var(--crta)}.osj>div{display:grid;gap:8px}.osj>div>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.osj strong{font-weight:800}.osj small{font-size:14px;color:var(--siva)}.osj em{font-style:normal;color:var(--siva)}.osj p{font-size:15.5px;line-height:1.45;color:var(--siva)}.osj .cip:not([aria-pressed=true]){background:var(--papir)}.osj .osj-p{grid-template-columns:1fr auto;align-items:center;gap:12px}.osj-p strong{color:var(--tinta)}
 .izbor .niz.omot{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0}
+.tv-adr{display:block;font:800 40px/1.15 var(--usko);margin:4px 0;overflow-wrap:anywhere}
