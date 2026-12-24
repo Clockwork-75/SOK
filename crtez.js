@@ -34,7 +34,7 @@ vec3 crteLica(vec3 p){float X=abs(p.x),y=p.y,u=X/.0285;float gore=1.6388+(.0074-
  brada=max(brada*(1.-.55*smoothstep(.004,.012,X)*smoothstep(.030,.018,X)*smoothstep(1.618,1.624,y)*smoothstep(1.6300,1.6260,y)*naprijed),brk)*(1.-usne);
  return vec3(brada,usne,naprijed);}
 void main(){int m=int(vc.x*255.+.5);vec3 n=normalize(wn),v=normalize(eye-wp);if(m==2){if(texture(TO,uv).r<.17)discard;}
- float lice=step(0.,dot(n,v));if(lice<.5&&m<10)n=-n;float per=pxw*(m==7?7.:6.);
+ float lice=step(0.,dot(n,v));if(m==11&&lice<.5)discard;if(lice<.5&&m<10)n=-n;float per=pxw*(m==7?7.:6.);
  float nz=vn(vh*vec2(38.,140.)),nz2=vn(rp.xy*9.+rp.z*7.);
  if(m==8){float s=sh(3.),gore=step(.5,n.y);vec2 g=rp.xz;float bl=smoothstep(.0052,.0016,pxw),sr=smoothstep(.011,.004,pxw);
   float reb=.5+.5*cos(g.y*6.2832/.0125),kr2=.5+.5*cos(g.x*6.2832/.0125),tk=reb*kr2;vec2 dm=abs(fract(vec2(g.x+g.y,g.x-g.y)/.085)-.5);float ut=smoothstep(.035,.0,min(dm.x,dm.y));
@@ -65,7 +65,7 @@ void main(){int m=int(vc.x*255.+.5);vec3 n=normalize(wn),v=normalize(eye-wp);if(
   float kap=smoothstep(.0052,.0012,c.y+.55*c.x*c.x/.012);alb*=mix(.55,1.,kap);ao=.95;sjaj=.25;}
  else if(m>=10){alb=mix(uv.x*(m==10?.80:.62),uv.x*1.35,uv.y);ao=m==10?mix(.50,1.,smoothstep(0.,.55,uv.y)):.9;sjaj=m==10?.16+.38*smoothstep(1.700,1.785,rp.y):.10;}
  else{alb=1.-vc.y*1.05;alb=max(alb,.12);sjaj=.35;}
-  float wl=0.,zn=0.,oz=0.;if(likT>.5&&(m==0||m==4)&&rp.y>1.56&&karta<.5){vec3 t=texture(TL,vec2((atan(rp.x,rp.z-.03)/1.9198622+1.)*.5,(rp.y-1.555)/.28)).rgb;float vr=smoothstep(1.560,1.567,rp.y)*step(abs(atan(rp.x,rp.z-.03)),1.88);wl=m==4?1.:t.g*vr;zn=t.b*vr;alb=mix(alb,t.r,wl);ao=mix(ao,1.,wl);sjaj=mix(sjaj,.05,wl);n=normalize(mix(n,ng,wl));n=normalize(mix(n,v,wl*mix(.34,.80,smoothstep(1.,.55,length(vec2(rp.x/.036,(rp.y-1.628)/.017))))));lum0*=1.-wl;oz=smoothstep(1.,.78,length(vec2((abs(rp.x)-okoC.x)/.0205,(rp.y-okoC.y)/.0115)))*step(.06,rp.z);n=normalize(mix(n,v,oz));ng=normalize(mix(ng,v,oz));}else if(likT>.5&&m>=10)sjaj*=m==10?.35:.5;
+  float wl=0.,zn=0.,oz=0.;if(likT>.5&&(m==0||m==4)&&rp.y>1.56){vec3 t=texture(TL,vec2((atan(rp.x,rp.z-.03)/1.9198622+1.)*.5,(rp.y-1.555)/.28)).rgb;float vr=smoothstep(1.560,1.567,rp.y)*step(abs(atan(rp.x,rp.z-.03)),1.88);wl=m==4?1.:t.g*vr;zn=t.b*vr;alb=mix(alb,t.r,wl);ao=mix(ao,1.,wl);sjaj=mix(sjaj,.05,wl);n=normalize(mix(n,ng,wl));n=normalize(mix(n,v,wl*mix(.34,.80,smoothstep(1.,.55,length(vec2(rp.x/.036,(rp.y-1.628)/.017))))));lum0*=1.-wl;oz=smoothstep(1.,.78,length(vec2((abs(rp.x)-okoC.x)/.0205,(rp.y-okoC.y)/.0115)))*step(.06,rp.z);n=normalize(mix(n,v,oz));ng=normalize(mix(ng,v,oz));}else if(likT>.5&&m>=10)sjaj*=m==10?.35:.5;
  // svjetlo: jako bočno, meko odozgo, slab odsjaj od poda
  float s=sh(3.4),nl=dot(n,L),kl=smoothstep(-.12,1.,nl)*max(nl*.85+.15,0.);kl*=mix(.26,1.,s);
  vec3 L2=normalize(vec3(.85,.25,.35));float hem=.5+.5*n.y,nv=max(dot(n,v),0.),rub=pow(max(dot(n,L2),0.),2.2);
@@ -79,8 +79,8 @@ void main(){int m=int(vc.x*255.+.5);vec3 n=normalize(wn),v=normalize(eye-wp);if(
   val-=(md+.10)*(p1-.5)*(m==0?.20*(1.-smoothstep(1.50,1.56,rp.y)*(.75-.40*wl*(1.-oz))):m==1?.24:.12)+smoothstep(.40,.80,d)*(p2-.5)*(m==0&&rp.y>1.54?.05+.05*wl*(1.-oz):.15);val=clamp(val,0.,1.);}
  val=mix(val,.80,tr*.8);
  float heat=0.,cr=1.;if(likT>.5){if(zn>.02){heat=.66*zn*smoothstep(.05,.16,alb)*(1.-smoothstep(.46,.60,alb));cr=.25;}}else if(m==4){float st=rp.x<0.?-1.:1.;float d=length(vec2(rp.x-st*(okoC.x-.0004),rp.y-(okoC.y-.0014)));heat=.86*smoothstep(.0060,.0050,d)*smoothstep(.0019,.0028,d)*(1.-smoothstep(.9,1.05,lum));cr=0.;}
- if(karta>.5&&m==0){vec3 q=texture(TM,uv).rgb;float a=max(q.r,q.g);heat=smoothstep(.16,.42,a)*a;cr=step(q.g,q.r);float rub=smoothstep(.10,.28,a)*(1.-smoothstep(.28,.50,a));val*=1.-.30*rub;val=mix(val,1.,.10*(1.-heat));}
- if(kr>.001&&karta<.5&&(m==10||m==0)){float kh=m==10?1.:smoothstep(.34,.22,alb)*smoothstep(1.625,1.655,rp.y)*max(smoothstep(1.712,1.722,rp.y),smoothstep(.055,.040,rp.z));val=mix(val,.17+1.05*val,kh*kr);} // kreda: kosa se odvaja od tamne podloge
+ if(karta>.5&&m==0&&zn<.02){vec3 q=texture(TM,uv).rgb;float a=max(q.r,q.g);heat=smoothstep(.16,.42,a)*a;cr=step(q.g,q.r);float rub=smoothstep(.10,.28,a)*(1.-smoothstep(.28,.50,a));val*=1.-.30*rub;val=mix(val,1.,.10*(1.-heat)*(1.-wl));}
+ if(kr>.001&&(m==10||m==0)){float kh=m==10?1.:smoothstep(.34,.22,alb)*smoothstep(1.625,1.655,rp.y)*max(smoothstep(1.712,1.722,rp.y),smoothstep(.055,.040,rp.z));val=mix(val,.17+1.05*val,kh*kr);} // kreda: kosa se odvaja od tamne podloge
  o0=vec4(val,heat,1.,cr);o1=vec4(ng.xy*.5+.5,length(eye-wp),float(m>=10?0:oz>.02?0:m)+1.);}`
 const VQ=`#version 300 es
 out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,0,1);}`
