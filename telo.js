@@ -107,6 +107,10 @@ function udubine(P,F,N){const nv=P.length/3,A=new Float32Array(nv*3),c=new Uint1
 function siroko(P,F,N){const nv=P.length/3,c=new Uint16Array(nv);for(const a of F)c[a]+=2;let A=P.slice();for(let r=0;r<22;r++){const T=new Float32Array(nv*3);for(let f=0;f<F.length;f+=4)for(let k=0;k<4;k++){const a=F[f+k]*3,b=F[f+(k+1)%4]*3,d=F[f+(k+3)%4]*3;T[a]+=A[b]+A[d];T[a+1]+=A[b+1]+A[d+1];T[a+2]+=A[b+2]+A[d+2]}for(let i=0;i<nv;i++)for(let k=0;k<3;k++)A[i*3+k]=c[i]?T[i*3+k]/c[i]:P[i*3+k]}
   const O=new Float32Array(nv);for(let i=0;i<nv;i++)O[i]=((A[i*3]-P[i*3])*N[i*3]+(A[i*3+1]-P[i*3+1])*N[i*3+1]+(A[i*3+2]-P[i*3+2])*N[i*3+2])*1000;return O}
 
+// struk ide sa zdjelicom: noga ne smije povlačiti pojas (kost zdjelice se ne savija); provjereno u Blenderu
+function strukUzZdjelicu(m,id,koza){const L=new Set(['thAL','thBL','thAR','thBR'].map(n=>id[n])),{P,BI,BW}=m;for(let i=0;i<P.length/3;i++){const y=P[i*3+1],k=sst(1.0,1.05,y);if(k<=0)continue
+    let noga=0;for(let j=0;j<4;j++)if(L.has(BI[i*4+j])){const w=BW[i*4+j],n=Math.round(w*(1-k));noga+=w-n;BW[i*4+j]=n}if(!noga)continue
+    let c=-1,min=-1;for(let j=0;j<4;j++){if(BI[i*4+j]==id.pelvis&&BW[i*4+j])c=j;if(min<0||BW[i*4+j]<BW[i*4+min])min=j}if(c<0){c=min;noga+=BW[i*4+c];BI[i*4+c]=id.pelvis;BW[i*4+c]=0}BW[i*4+c]+=noga}return m}
 function napraviTelo(buf){const H=ucitaj(buf),J=Object.fromEntries(H.bones.map(b=>[b.n,b.h])),id=Object.fromEntries(H.bones.map((b,i)=>[b.n,i]))
   const out=[];let T2=null
   for(const p of H.parts){let m={P:p.P,BI:p.BI,BW:p.BW,F:p.F,FU:p.FU}
@@ -115,11 +119,11 @@ function napraviTelo(buf){const H=ucitaj(buf),J=Object.fromEntries(H.bones.map(b
       const set=p.name=='hlace'?[1.066,.70]:[.098,-1];for(const e in E){const[a,b]=e.split('_');if(a!=b&&!E[b+'_'+a])for(const v of[a,b]){const y=m.P[v*3+1];m.P[v*3+1]=p.name=='hlace'?(y>.85?set[0]:set[1]):set[0]-.35*Math.max(0,m.P[v*3+2]-.0)*0+(m.P[v*3+2]<-.03?.012:0)}}
       if(p.name=='hlace')for(let i=1;i<m.P.length;i+=3)if(m.P[i]>1.045&&m.P[i]!=Math.fround(1.066))m.P[i]=Math.min(m.P[i],1.045)}
     if(p.name=='hlace'){ // širenje prema rubu
-      const N=normale(m.P,m.F);for(let i=0;i<m.P.length;i+=3){const y=m.P[i+1],k=.0145+.011*sst(.95,.70,y);for(let c=0;c<3;c++)if(c!=1)m.P[i+c]+=N[i+c]*k}
-      m=podijeli(podijeli(podijeli(m)))
+      const N=normale(m.P,m.F);for(let i=0;i<m.P.length;i+=3){const y=m.P[i+1],k=.0145+.011*sst(.95,.70,y)-.009*sst(.99,1.06,y);for(let c=0;c<3;c++)if(c!=1)m.P[i+c]+=N[i+c]*k}
+      m=strukUzZdjelicu(podijeli(podijeli(podijeli(m))),id)
       for(let i=0;i<m.P.length;i+=3){const x=Math.abs(m.P[i]),y=m.P[i+1];if(x<.05&&y>.80&&y<.93)m.P[i+1]+=.070*(1-sst(.004,.058,x))*(1-sst(.850,.925,y));}}
     else if(p.name=='cipele'){}
-    else if(kon){m=podijeli(m);oblikuj(m,J,globalThis.SNAGA??.16);{const n=normale(m.P,m.F);for(let i=0;i<m.P.length;i+=3){const y=m.P[i+1],k=kosa(Math.abs(m.P[i]),y,m.P[i+2])*(.001+.0055*sst(1.735,1.80,y))-(Math.abs(m.P[i])<.21&&y>1.0?.009*sst(1.115,1.055,y):0);for(let c=0;c<3;c++)m.P[i+c]+=n[i+c]*k}}
+    else if(kon){m=strukUzZdjelicu(podijeli(m),id);oblikuj(m,J,globalThis.SNAGA??.16);{const n=normale(m.P,m.F);for(let i=0;i<m.P.length;i+=3){const y=m.P[i+1],k=kosa(Math.abs(m.P[i]),y,m.P[i+2])*(.001+.0055*sst(1.735,1.80,y))-(Math.abs(m.P[i])<.21&&y>1.0?.005*sst(1.115,1.055,y):0);for(let c=0;c<3;c++)m.P[i+c]+=n[i+c]*k}}
       m.FU0=m.FU;const F=[],FU=[];for(let f=0;f<m.F.length;f+=4){let hide=true;for(let k=0;k<4;k++){const i=m.F[f+k],x=Math.abs(m.P[i*3]),y=m.P[i*3+1];if(!(y<.062||(y>.745&&y<1.004&&x<.3&&!jeRuka(m,i,H.bones))))hide=false}if(!hide){F.push(m.F[f],m.F[f+1],m.F[f+2],m.F[f+3]);for(let k=0;k<8;k++)FU.push(m.FU[f*2+k])}}m.FU=FU
       m.Fp=m.F;m.F=F;
       {const F=[],FU=[],q=m.Fp;for(let f=0;f<q.length;f+=4){let h=true;for(let k=0;k<4;k++)if(m.P[q[f+k]*3+1]>=.062)h=false;if(!h){for(let k=0;k<4;k++)F.push(q[f+k]);for(let k=0;k<8;k++)FU.push(m.FU0[f*2+k])}}m.cijelo={F,FU}}}

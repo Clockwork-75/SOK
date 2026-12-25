@@ -5,18 +5,18 @@ float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}`
 const VS=`#version 300 es
 precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 nn;layout(location=2)in uvec4 bi;layout(location=3)in vec4 bw;layout(location=4)in vec4 c;layout(location=5)in vec2 h;layout(location=6)in float ht;layout(location=7)in vec2 tu;layout(location=8)in uvec2 zi;layout(location=9)in vec4 z1;layout(location=10)in vec4 z2;layout(location=11)in vec3 p00;out vec3 r0;
-uniform vec4 M[180],Z[28],S[6];uniform mat4 VP,LP;uniform vec3 eye;out vec3 wn,wp;out vec4 vc;out vec2 vh;out float vht;out vec4 sp;out vec3 rp;out vec2 uv;
+uniform vec4 M[180],Z[28],S[6];uniform mat4 VP,LP;uniform vec3 eye;out vec3 wn,wp;out vec4 vc;out vec2 vh;out float vht;out vec4 sp;out vec3 rp;out vec2 uv;out float pk;
 vec3 obl(vec3 q){const float C=OBL_C,J=OBL_J;if(C+J==0.||q.y<1.56||abs(q.x)>.12)return q;float X=abs(q.x),s=q.x<0.?-1.:1.;q.y-=C*smoothstep(1.712,1.766,q.y);
  float k=smoothstep(1.572,1.603,q.y)*(1.-smoothstep(1.632,1.668,q.y))*smoothstep(.0,.030,q.z)*(1.-smoothstep(.088,.118,q.z))*smoothstep(.022,.048,X);q.x+=s*J*k;
  float b=(1.-smoothstep(1.606,1.624,q.y))*smoothstep(1.570,1.592,q.y)*smoothstep(.070,.100,q.z);q.x+=s*J*.7*b*smoothstep(.004,.022,X);q.z+=J*.6*b;q.y-=J*.45*b;return q;}
 void main(){vec4 w=bw/dot(bw,vec4(1));vec4 a=vec4(0),b=vec4(0),d=vec4(0);for(int k=0;k<4;k++){int i=int(bi[k])*3;a+=M[i]*w[k];b+=M[i+1]*w[k];d+=M[i+2]*w[k];}
  // mišić zadeblja ili splasne duž normale; lopatica povuče kožu za sobom
  vec4 a1=Z[zi.x],a2=Z[zi.y];vec3 n0=nn-a1.x*z1.xyz-a2.x*z2.xyz,p0=obl(p)+nn*(a1.x*z1.w+a2.x*z2.w);if(ht>0.){int l=p.x>0.?0:3;vec4 u=vec4(p0,1);p0+=ht*vec3(dot(S[l],u),dot(S[l+1],u),dot(S[l+2],u));n0+=ht*vec3(dot(S[l].xyz,n0),dot(S[l+1].xyz,n0),dot(S[l+2].xyz,n0));}
- vec4 q=vec4(p0,1);wp=vec3(dot(a,q),dot(b,q),dot(d,q));wn=vec3(dot(a.xyz,n0),dot(b.xyz,n0),dot(d.xyz,n0));vc=c;vh=h;vht=clamp(a1.y*z1.w+a2.y*z2.w,0.,1.);rp=p;r0=p00;uv=tu;sp=LP*vec4(wp+normalize(wn)*.008,1);gl_Position=VP*vec4(wp,1);}`
+ vec4 q=vec4(p0,1);wp=vec3(dot(a,q),dot(b,q),dot(d,q));wn=vec3(dot(a.xyz,n0),dot(b.xyz,n0),dot(d.xyz,n0));vc=c;vh=h;pk=a1.z;vht=clamp(a1.y*z1.w+a2.y*z2.w,0.,1.);rp=p;r0=p00;uv=tu;sp=LP*vec4(wp+normalize(wn)*.008,1);gl_Position=VP*vec4(wp,1);}`
 const FS_D=`#version 300 es
 precision highp float;void main(){}`
 const FS=`#version 300 es
-precision highp float;precision highp sampler2DShadow;in vec3 wn,wp;in vec4 vc;in vec2 vh,uv;in float vht;in vec4 sp;in vec3 rp,r0;uniform vec3 eye,L,okoC;uniform float brada,bore,likT;uniform sampler2D TL;uniform sampler2DShadow SM;uniform sampler2D TR,TK,TS,TO,TM;uniform float pxw,karta,kr;
+precision highp float;precision highp sampler2DShadow;in vec3 wn,wp;in vec4 vc;in vec2 vh,uv;in float vht;in vec4 sp;in vec3 rp,r0;in float pk;uniform vec4 KA[25],KB[25];uniform vec3 eye,L,okoC;uniform float brada,bore,likT;uniform sampler2D TL;uniform sampler2DShadow SM;uniform sampler2D TR,TK,TS,TO,TM;uniform float pxw,karta,kr;
 layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;${GLSL_N}
 float sh(float r){vec3 s=sp.xyz/sp.w*.5+.5;if(s.x<0.||s.x>1.||s.y<0.||s.y>1.)return 1.;float q=0.,a=hs(gl_FragCoord.xy)*6.28;for(int i=0;i<12;i++){float t=sqrt((float(i)+.5)/12.)*r,b=float(i)*2.4+a;q+=texture(SM,vec3(s.xy+vec2(cos(b),sin(b))*t/2048.,s.z-.0016));}return q/12.;}
 float ln(float h,float per,float w){float x=h/per,a=fwidth(x),d=abs(fract(x)-.5)*2.;return (1.-smoothstep(w-a*1.6,w+a*1.6,d))*(1.-smoothstep(.35,.75,a));}
@@ -26,6 +26,9 @@ vec3 bump(vec3 n,vec3 p,float h){vec3 a=dFdx(p),b=dFdy(p),r1=cross(b,n),r2=cross
 // potezi olovke zalijepljeni za kožu: prate oblik i ne plivaju kad se lik kreće
 float potezi(vec2 h,float w,float k){float l=log2(1./max(w,1e-6)),i=floor(l),a=exp2(i),b=a*2.;return mix(vn(vec2(h.x*a,h.y*a*k)),vn(vec2(h.x*b,h.y*b*k)+9.),l-i);}
 float nabor(vec3 p){float q=atan(p.z,abs(p.x)-.095),y=p.y;float a=vn(vec2(q*2.6+y*7.,y*9.+q)),b=vn(vec2(q*6.-y*19.,y*5.)),c=vn(vec2(q*9.+y*30.,y*14.));float k=exp(-pow((y-.90)/.06,2.));return a*.011+b*.006+c*.0022+k*.006*sin(abs(p.x)*70.+y*50.)*step(0.,p.z)+.0007*sin(q*38.)*smoothstep(1.03,1.04,y);}
+// savijen kuk: nabor u preponi (x visina, y sjena) i lepeza nabora koja iz vanjskog kuka ide prema unutarnjoj strani bedra
+vec2 prepona(vec3 p){float X=abs(p.x),k=p.y-(.925+.42*(X-.09)),w=vn(vec2(X*26.,p.y*8.))-.5,w2=vn(vec2(X*11.+3.,p.y*5.))-.5;vec2 r=vec2(exp(-pow(k/.030,2.))*.0045*sin((k+.020*w+.012*w2)*190.),.9*exp(-pow((k-.012)/.030,2.)));
+ vec2 u=vec2(atan(p.z,X-.095)*.085-.012,p.y-.925);for(int i=0;i<4;i++){float f=float(i),a=-.16-.36*f-.05*f*f,L=.17-.022*f;vec2 d=vec2(cos(a),sin(a)),o=u+vec2(0.,.020*f);float t=dot(o,d),q=o.y*d.x-o.x*d.y+.030*t*sin(t*24.+f*2.1)+.006*w2,m=smoothstep(.004,.040,t)*(1.-smoothstep(L*.45,L,t)),W=.0050+.035*t;r+=m*vec2(-.0042*exp(-q*q/(W*W))+.0030*exp(-pow((q-1.6*W)/(1.2*W),2.)),.62*exp(-q*q/(W*W)));}return r;}
 // lice: gdje raste brada, gdje su usne, koliko je u sjeni (mirni položaj, metri)
 vec3 crteLica(vec3 p){float X=abs(p.x),y=p.y,u=X/.0285;float gore=1.6388+(.0074-.0016*exp(-pow(X/.0030,2.)))*max(0.,1.-pow(u,1.7)),dolje=1.6388-.0098*max(0.,1.-pow(X/.0250,2.)),naprijed=smoothstep(.10,.13,p.z);
  float usne=smoothstep(gore+.0012,gore-.0010,y)*smoothstep(dolje-.0014,dolje+.0012,y)*smoothstep(.0290,.0255,X)*naprijed;
@@ -33,6 +36,8 @@ vec3 crteLica(vec3 p){float X=abs(p.x),y=p.y,u=X/.0285;float gore=1.6388+(.0074-
  float brk=smoothstep(.0345,.0260,X)*smoothstep(1.6432,1.6464,y+.16*max(0.,X-.014))*smoothstep(1.6635,1.6515,y+.14*X)*naprijed*mix(.72,1.,smoothstep(.0012,.0045,X));
  brada=max(brada*(1.-.55*smoothstep(.004,.012,X)*smoothstep(.030,.018,X)*smoothstep(1.618,1.624,y)*smoothstep(1.6300,1.6260,y)*naprijed),brk)*(1.-usne);
  return vec3(brada,usne,naprijed);}
+// dodir s podom: koliko neba iznad točke poda zaklanjaju udovi, prsti i tenisice (kapsule A-B, polumjer u A.w)
+float dodir(vec3 p){float o=1.;for(int i=0;i<25;i++){vec3 a=KA[i].xyz,b=KB[i].xyz-a,q=p-a;float t=clamp(dot(q,b)/max(dot(b,b),1e-6),0.,1.),r=KA[i].w;vec3 c=a+b*t-p;float d=max(length(c),r*.8);o*=1.-.92*clamp(max(c.y,r*.35)/d*r*r/(d*d),0.,1.);}return 1.-o;}
 void main(){int m=int(vc.x*255.+.5);vec3 n=normalize(wn),v=normalize(eye-wp);if(m==2){if(texture(TO,uv).r<.17)discard;}
  float lice=step(0.,dot(n,v));if(m==11&&lice<.5)discard;if(lice<.5&&m<10)n=-n;float per=pxw*(m==7?7.:6.);
  float nz=vn(vh*vec2(38.,140.)),nz2=vn(rp.xy*9.+rp.z*7.);
@@ -40,10 +45,10 @@ void main(){int m=int(vc.x*255.+.5);vec3 n=normalize(wn),v=normalize(eye-wp);if(
   float reb=.5+.5*cos(g.y*6.2832/.0125),kr2=.5+.5*cos(g.x*6.2832/.0125),tk=reb*kr2;vec2 dm=abs(fract(vec2(g.x+g.y,g.x-g.y)/.085)-.5);float ut=smoothstep(.035,.0,min(dm.x,dm.y));
   vec2 k=abs(g)-vec2(.39-.045,1.075-.045);float rub=.045-(length(max(k,0.))+min(max(k.x,k.y),0.));
   float obr=smoothstep(.020,.022,rub)*smoothstep(.0275,.0255,rub);
-  float T=mix(.40,.86+.20*(tk-.45)*bl-.17*ut*sr*smoothstep(.030,.034,rub)+.05*(vn(g*7.)-.5)-.10*smoothstep(.010,.0,rub),gore);T*=mix(.50,1.,s);
+  float T=mix(.40,.86+.20*(tk-.45)*bl-.17*ut*sr*smoothstep(.030,.034,rub)+.05*(vn(g*7.)-.5)-.10*smoothstep(.010,.0,rub),gore);float dd=dodir(wp)*gore;T*=mix(.50,1.,s)*(1.-.78*smoothstep(.02,.95,dd));
   o0=vec4(clamp(T,0.,1.),obr*gore,0.,1.);o1=vec4(n.xy*.5+.5,length(eye-wp),9.);return;}
  if(m>=6&&m<10){float s=m==9?1.:sh(3.);float T=.14+.34*(dot(n,L)*.5+.5)+.58*max(dot(n,L),0.)*s;
-  float ink=vc.y*(vc.y>.6&&m==7?.8:.55)+mix((1.-s)*.34,s*.13,kr)*step(.5,n.y)+ln(vh.x+(vn(wp.xz*1.3+wp.y)-.5)*.03,per*1.1,.16+.3*vc.y)*(.07+.5*vc.y)*step(vc.y,.4);
+  float ink=vc.y*(vc.y>.6&&m==7?.8:.55)+mix((1.-s)*.34,s*.13,kr)*step(.5,n.y)+(m==7&&n.y>.5?.62*smoothstep(.02,.95,dodir(wp))*(1.-kr):0.)+ln(vh.x+(vn(wp.xz*1.3+wp.y)-.5)*.03,per*1.1,.16+.3*vc.y)*(.07+.5*vc.y)*step(vc.y,.4);
   o0=vec4(clamp(1.-ink,0.,1.),0.,0.,1.);o1=vec4(n.xy*.5+.5,length(eye-wp),float(m)+1.);return;}
  float lum0=0.,alb0=.8,alb=.8,ao=1.,sjaj=0.,tr=0.;vec3 ng=n;
  if(m==0&&karta<.5&&rp.y>.80&&rp.y<1.057&&abs(rp.x)<.24)discard; // koža ispod pojasa ne smije probiti hlačice
@@ -56,7 +61,7 @@ void main(){int m=int(vc.x*255.+.5);vec3 n=normalize(wn),v=normalize(eye-wp);if(
   if(karta<.5&&abs(rp.x)<.24){float pj=smoothstep(1.052,1.125,rp.y)+step(rp.y,1.0);pj=min(pj,1.);alb*=mix(.74,1.,pj);ao*=mix(.62,1.,pj);sjaj*=pj;} // sjena uz pojas
   // pripijene hlačice na karti mišića
   if(karta>.5){float hl=smoothstep(.783,.788,rp.y)*(1.-smoothstep(1.046,1.050,rp.y));float pr=smoothstep(.0,.05,rp.z)*(1.-smoothstep(.05,.10,abs(rp.x)));n=normalize(mix(n,ng,hl*max(.35,pr)));alb=mix(alb,.60-.16*smoothstep(1.022,1.026,rp.y)-.16*(1.-smoothstep(.792,.796,rp.y)),hl);ao=mix(ao,1.,hl*pr);sjaj*=1.-hl;}}
- else if(m==1){n=bump(n,wp,nabor(rp));alb=mix(.27,.20,smoothstep(1.0325,1.0345,rp.y));alb*=.94+.10*vn(rp.xy*vec2(1400.,900.)+rp.z*1200.);ao=1.-clamp((vn(vec2(atan(rp.z,abs(rp.x)-.095)*2.6+rp.y*7.,rp.y*9.+atan(rp.z,abs(rp.x)-.095)))-.5)*-.5,0.,.3);
+ else if(m==1){float fl=pk*smoothstep(-.035,.035,rp.z)*smoothstep(.0,.03,abs(rp.x));vec2 pp=prepona(rp);n=bump(n,wp,nabor(rp)+fl*pp.x);alb=mix(.27,.20,smoothstep(1.0325,1.0345,rp.y));alb*=.94+.10*vn(rp.xy*vec2(1400.,900.)+rp.z*1200.);ao=1.-clamp((vn(vec2(atan(rp.z,abs(rp.x)-.095)*2.6+rp.y*7.,rp.y*9.+atan(rp.z,abs(rp.x)-.095)))-.5)*-.5,0.,.3);ao*=1.-.45*fl*pp.y;
   float a=fwidth(rp.z)+1e-5;tr=(1.-smoothstep(.0125-a,.0125+a,abs(rp.z-.010)))*smoothstep(.55,.62,vc.w)*smoothstep(.085,.10,abs(rp.x))*lice*(1.-smoothstep(1.0325,1.0345,rp.y));}
  else if(m==3){alb=texture(TS,uv).r;alb=pow(alb,.8)*.98+.05;}
  else if(m==2){alb=.10;}
@@ -138,6 +143,11 @@ function Crtac(canvas,T){
     const tx=(f,flt)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,f,w,h);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,flt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,flt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
     ta=tx(gl.RGBA8,gl.LINEAR);tb=tx(gl.RGBA16F,gl.NEAREST);td=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,td);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h)
     fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ta,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,tb,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,td);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1])}
+  // kapsule za sjenu dodira: [kost, mirna točka] -> svijet
+  const KAP=[];{const J=T.J,B=T.id,o=(p,x,y,z)=>[p[0]+x,p[1]+y,p[2]+z],k=(a,A,b,Bt,r)=>KAP.push([B[a],A,B[b],Bt,r]);for(const s of'LR'){for(let f=1;f<6;f++){const q=J['f'+f+'3'+s],w=J['f'+f+'2'+s];k('f'+f+'1'+s,J['f'+f+'1'+s],'f'+f+'3'+s,V3.add(q,V3.sub(q,w),.8),f==1?.010:.0085)}
+    k('hand'+s,J['hand'+s],'f31'+s,J['f31'+s],.027);k('faA'+s,J['faA'+s],'hand'+s,J['hand'+s],.036);k('uaA'+s,J['uaA'+s],'faA'+s,J['faA'+s],.048);k('thB'+s,J['thA'+s],'shin'+s,J['shin'+s],.075);k('shin'+s,J['shin'+s],'foot'+s,J['foot'+s],.048);k('foot'+s,[J['foot'+s][0],.036,J['foot'+s][2]-.035],'toe'+s,[J['toe'+s][0],.030,J['toe'+s][2]+.055],.036)}
+    k('pelvis',J.thAL.map((x,i)=>i?x:.05),'spB',J.spB,.100);k('spB',J.spB,'chest',J.neck,.112);k('neck',J.neck,'head',o(J.head,0,.09,.02),.088)}
+  const KA=new Float32Array(100),KB=new Float32Array(100),tk=(m,i,p,O,j)=>{for(let r=0;r<3;r++)O[j*4+r]=m[i*12+r*4]*p[0]+m[i*12+r*4+1]*p[1]+m[i*12+r*4+2]*p[2]+m[i*12+r*4+3]}
   let TM=null;function misici(cv){if(TM)gl.deleteTexture(TM);TM=slika(cv)}
   const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)
   // s: {mats, w,h,dpr, kam:{oko,cilj,fov,ox,oy}, rek:[[ime,mat12]], soba, karta, boje:{papir,tinta,lik,crv}, sjeme, okvir, prozirno}
@@ -148,7 +158,7 @@ function Crtac(canvas,T){
       for(const[k,m]of s.rek||[]){const q=props[k];if(!q||(sha&&/soba|pod/.test(k)))continue;gl.uniform4fv(p.u.M,m||ID);gl.bindVertexArray(q.vao);gl.drawElements(gl.TRIANGLES,q.n,gl.UNSIGNED_INT,0)}}
     gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,sf);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);gl.useProgram(pd.p);draw(pd,true);gl.disable(gl.POLYGON_OFFSET_FILL)
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,s.w,s.h);gl.clearBufferfv(gl.COLOR,0,[1,0,0,1]);gl.clearBufferfv(gl.COLOR,1,[.5,.5,30,20]);gl.clear(gl.DEPTH_BUFFER_BIT)
-    gl.useProgram(pg.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,SM);gl.uniform1i(pg.u.SM,0);TX.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(pg.u[['TR','TK','TS','TO'][i]],i+1)});if(TM){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,TM)}gl.uniform1i(pg.u.TM,7);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(pg.u.okoC,oc);gl.uniform1f(pg.u.brada,T.brada??.35);gl.uniform1f(pg.u.bore,T.bore??0);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,LIK);gl.uniform1i(pg.u.TL,5);gl.uniform1f(pg.u.likT,LIK?1:0);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(pg.u.L,L);gl.uniform1f(pg.u.karta,s.karta?1:0);gl.uniform1f(pg.u.kr,s.kreda||0)
+    gl.useProgram(pg.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,SM);gl.uniform1i(pg.u.SM,0);TX.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(pg.u[['TR','TK','TS','TO'][i]],i+1)});if(TM){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,TM)}gl.uniform1i(pg.u.TM,7);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(pg.u.okoC,oc);gl.uniform1f(pg.u.brada,T.brada??.35);gl.uniform1f(pg.u.bore,T.bore??0);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,LIK);gl.uniform1i(pg.u.TL,5);gl.uniform1f(pg.u.likT,LIK?1:0);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(pg.u.L,L);gl.uniform1f(pg.u.karta,s.karta?1:0);gl.uniform1f(pg.u.kr,s.kreda||0);KA.fill(99);KB.fill(99);if(s.mats)KAP.forEach(([a,A,b,Bt,r],j)=>{tk(s.mats,a,A,KA,j);tk(s.mats,b,Bt,KB,j);KA[j*4+3]=r});else for(let j=0;j<25;j++)KA[j*4+3]=.01;gl.uniform4fv(pg.u.KA,KA);gl.uniform4fv(pg.u.KB,KB)
     gl.uniform1f(pg.u.pxw,2*V3.len(V3.sub(c.oko,c.cilj))*Math.tan(c.fov*D2/2)/s.h*s.dpr);draw(pg,false)
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,s.w,s.h);gl.disable(gl.DEPTH_TEST);gl.useProgram(pc.p);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ta);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tb)
     gl.uniform1i(pc.u.A,0);gl.uniform1i(pc.u.B,1);gl.uniform2f(pc.u.rs,s.w,s.h);gl.uniform1f(pc.u.dpr,s.dpr);gl.uniform1f(pc.u.sd,s.sjeme||0);gl.uniform1f(pc.u.mpx,2*V3.len(V3.sub(c.oko,c.cilj))*Math.tan(c.fov*D2/2)/s.h*s.dpr);gl.uniform1f(pc.u.fade,s.fade??1);gl.uniform1f(pc.u.prov,s.prozirno?1:0);gl.uniform1f(pc.u.crt,s.crt??1);gl.uniform1f(pc.u.kr,s.kreda||0)

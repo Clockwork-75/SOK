@@ -42,12 +42,12 @@ function stanje(K,T,inf,P,mi={}){const I=K.id,{X,R}=inf,A=g=>Math.min(1,(mi[g]||
     {const p=st(8,50,fx),u=st(-2,-22,fx),r=A('Donja leđa');F['Donja leđa']=[.0095*r*(1-.65*p)+.0060*u-.0030*p,Math.max(u,r*.6*(1-p))]}
     {const p=st(4,42,fx),u=st(0,-25,fx),r=A('Trbuh');F.Trbuh=[.0085*p*(.5+.5*r)+.0035*r*(1-u)-.0030*u,p]}
     {const c=Math.max(st(5,28,k*-tz),st(8,35,k*-ty)*.8),r=A('Kosi trbušni');F['Kosi trbušni']=[.0080*c*(.5+.5*r)+.0020*r,c]}
-    {const c=1-st(-4,48,hf),p=st(35,110,hf),r=A('Stražnjica');F.Stražnjica=[.0170*c*r-.0090*p,c*r]}
+    {const c=1-st(-4,48,hf),p=st(35,110,hf),r=A('Stražnjica');F.Stražnjica=[.0170*c*r+.034*st(45,115,hf)*st(.13,.30,H[1])-.0090*p*(1-st(.13,.30,H[1])),c*r]} // savijen kuk: stražnjica ostaje obla, inače se od savijanja stanji u šiljak; u sjedu na podu je spljoštena kao i prije
     {const c=1-st(10,70,kf),r=A('Kvadriceps');F.Kvadriceps=[.0105*c*r+.0045*r*(1-c)-.0025*st(70,135,kf),Math.max(c*r,.5*r)]}
     {const c=st(20,105,kf),n=st(40,95,hf)*(1-st(10,60,kf)),r=A('Stražnja loža');F['Stražnja loža']=[.0125*c*(.45+.55*r)-.0050*n+.0015*r,Math.max(c,.4*n*r)]}
     {const c=st(6,40,pf),r=A('Listovi');F.Listovi=[.0125*c*(.6+.4*r)+.0025*r-.0020*st(-5,-28,pf),c]}
     {const c=st(.35,.9,cu),r=A('Podlaktice');F.Podlaktice=[.0055*c+.0035*r,Math.max(c,r*.6)]}
-    for(let g=0;g<NG;g++){const f=F[GRUPE[g]],a=A(GRUPE[g]),i=(g+o)*4;Z[i]=f[0]*jacina;Z[i+1]=Math.min(1,a*(.45+.55*f[1])+.22*f[1])}
+    for(let g=0;g<NG;g++){const f=F[GRUPE[g]],a=A(GRUPE[g]),i=(g+o)*4;Z[i]=f[0]*jacina;Z[i+2]=st(35,105,hf);Z[i+1]=Math.min(1,a*(.45+.55*f[1])+.22*f[1])}
     // lopatica: na svaka tri stupnja podizanja ruke okrene se za jedan, a naprijed-natrag klizi oko rebara
     const up=60*st(28,175,el),pr=Math.max(-1,Math.min(1,np*1.05-.35*Math.max(0,van-.4)-.05))*(1-.6*st(110,170,el)),hv=P['l'+s],c=[k*.104,1.385,-.075],q=Q.mul(Q.axis([0,1,0],-k*pr*13*D2),Q.axis([0,0,1],k*up*.48*D2)),t=[k*(.030*pr+.010*up/60),.010*up/60+.0007*(hv?.[0]||0),pr>0?.010*pr:-.004*pr],u=sub(add(c,t),Q.rot(q,c)),e=[[1,0,0],[0,1,0],[0,0,1]].map(v=>Q.rot(q,v)),j=k>0?0:12
     for(let r=0;r<3;r++){for(let v=0;v<3;v++)S[j+r*4+v]=e[v][r]-(v==r?1:0);S[j+r*4+3]=u[r]}for(let v=0;v<12;v++)S[j+v]*=jacina}
